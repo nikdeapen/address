@@ -10,7 +10,7 @@ impl IPv6Address {
     ///
     /// # Notes
     /// - The embedded IPv4 form is accepted. (`::ffff:1.2.3.4`)
-    /// - Brackets & zones are not accepted; see [`SocketAddressV6`](crate::SocketAddressV6).
+    /// - Brackets & zones are not accepted; see [SocketAddressV6](crate::SocketAddressV6).
     pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
         const MAX_STR_LEN: usize = "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255".len();
         if text.len() > MAX_STR_LEN || !text.is_ascii() {
@@ -22,7 +22,7 @@ impl IPv6Address {
             .into())
     }
 
-    /// Parses the bracketed IPv6 address text, ignoring an optional numeric zone.
+    /// Parses an [IPv6Address] from the bracketed `text`, ignoring an optional numeric zone.
     pub(crate) fn parse_bracketed(text: &[u8]) -> Result<Self, ParseError> {
         let text: &[u8] = text
             .strip_prefix(b"[")
@@ -35,14 +35,14 @@ impl IPv6Address {
     /// Strips the ignored zone suffix from the `text`, the inner text of a bracketed IPv6 address.
     ///
     /// # Notes
-    /// - The text is returned unchanged if there is no `%`; an invalid zone is `None`.
+    /// - The `text` is returned unchanged if there is no `%`; an invalid zone is `None`.
     /// - The zone must be a decimal `u32`, with no sign.
     /// - Leading zeros are allowed, matching the standard library.
     ///
     /// # Examples
-    /// `fe80::1%1` -> `Some("fe80::1")`
-    /// `fe80::1`   -> `Some("fe80::1")`
-    /// `fe80::1%`  -> `None`
+    /// - `fe80::1%1` -> `Some("fe80::1")`
+    /// - `fe80::1`   -> `Some("fe80::1")`
+    /// - `fe80::1%`  -> `None`
     fn strip_zone(text: &[u8]) -> Option<&[u8]> {
         match text.iter().position(|c| *c == b'%') {
             Some(percent) => parse_digits(&text[percent + 1..]).map(|_| &text[..percent]),

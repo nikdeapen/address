@@ -7,7 +7,7 @@ impl<'a> AuthorityRef<'a> {
     ///
     /// # Notes
     /// - An IPv6 host must be bracketed: `[::1]:80`.
-    /// - A domain must already be lowercase; use [`Authority`](crate::Authority) for normalization.
+    /// - A domain must already be lowercase; use [Authority](crate::Authority) for normalization.
     /// - A numeric IPv6 zone is accepted & ignored: `[fe80::1%1]:80` parses as `[fe80::1]:80`.
     pub fn parse(text: &'a [u8]) -> Result<Self, ParseError> {
         let (host, port): (&[u8], u16) = parse_port(text)?;

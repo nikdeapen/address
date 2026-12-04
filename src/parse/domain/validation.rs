@@ -8,9 +8,10 @@ impl Domain {
 
     /// Classifies the domain `label`.
     ///
-    /// The accepted bytes are ASCII, so a non-`Invalid` class proves the label is valid UTF-8. The
-    /// parse impls rely on that to convert classified bytes without re-validating; widening the
-    /// byte set here would make those conversions unsound.
+    /// # Notes
+    /// - The accepted bytes are ASCII, so a non-`Invalid` class proves the `label` is valid UTF-8.
+    /// - The parse impls rely on that to convert classified bytes without re-validating.
+    /// - Widening the byte set here would make those conversions unsound.
     const fn classify_label(label: &[u8]) -> NameClass {
         if (label.is_empty() || label.len() > Self::MAX_LABEL_LEN)
             || (label[0] == b'-' || label[label.len() - 1] == b'-')
@@ -34,33 +35,38 @@ impl Domain {
 
     /// Checks if the domain `label` is valid.
     ///
-    /// A valid label is 1 to 63 ([`Self::MAX_LABEL_LEN`]) bytes of ASCII lowercase letters, digits,
-    /// and dashes and must not start or end with a dash: the preferred syntax of
-    /// [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.1), relaxed by
-    /// [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1) to allow a leading digit.
-    /// Uppercase letters are only valid with [`Self::is_valid_label_ignore_case`]; see
-    /// [`Self::is_valid_name`] for how the crate diverges from those documents.
+    /// # Notes
+    /// - A label is 1 to [`Self::MAX_LABEL_LEN`] bytes of ASCII lowercase letters, digits & dashes.
+    /// - A label cannot start or end with a dash.
+    /// - Uppercase letters are only valid with [`Self::is_valid_label_ignore_case`].
+    /// - The syntax is the preferred name syntax, relaxed to allow a leading digit.
+    ///     - See [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.1) for the syntax.
+    ///     - See [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1) for the digit.
+    /// - See [`Self::is_valid_name`] for how the crate diverges from those documents.
     #[must_use]
     pub fn is_valid_label(label: &[u8]) -> bool {
         Self::classify_label(label) == NameClass::Lowercase
     }
 
     /// Checks if the domain `label` is valid, accepting uppercase letters.
-    /// (see [`Self::is_valid_label`])
+    ///
+    /// See [`Self::is_valid_label`] for the rules.
     #[must_use]
     pub fn is_valid_label_ignore_case(label: &[u8]) -> bool {
         Self::classify_label(label) != NameClass::Invalid
     }
 
     /// Checks if the domain `label` is valid.
-    /// (see [`Self::is_valid_label`])
+    ///
+    /// See [`Self::is_valid_label`] for the rules.
     #[must_use]
     pub fn is_valid_label_str(label: &str) -> bool {
         Self::is_valid_label(label.as_bytes())
     }
 
     /// Checks if the domain `label` is valid, accepting uppercase letters.
-    /// (see [`Self::is_valid_label`])
+    ///
+    /// See [`Self::is_valid_label`] for the rules.
     #[must_use]
     pub fn is_valid_label_ignore_case_str(label: &str) -> bool {
         Self::is_valid_label_ignore_case(label.as_bytes())
@@ -138,26 +144,31 @@ impl Domain {
 
     /// Checks if the domain `name` is valid.
     ///
-    /// A valid name is 1 to 253 ([`Self::MAX_NAME_LEN`]) bytes of dot-separated valid labels: the
-    /// preferred syntax of [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.1),
-    /// relaxed by [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1) to allow a leading
-    /// digit, under the size limits of
-    /// [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.4). The 253 is the
-    /// presentation form of the 255-octet wire limit. Labels cannot be empty, so leading, trailing,
-    /// and consecutive dots are invalid. The final label cannot be all-numeric
-    /// ([RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1) &
-    /// [RFC 3696](https://www.rfc-editor.org/rfc/rfc3696#section-2)), so `9999.com` is a name but
-    /// `999.1.1.1` is not. Names are ASCII, so they are always valid UTF-8, and Unicode must first
-    /// be converted to its [RFC 5890](https://www.rfc-editor.org/rfc/rfc5890) A-label form.
+    /// # Notes
+    /// - A name is 1 to [`Self::MAX_NAME_LEN`] bytes of dot-separated valid labels.
+    ///     - The limit is the presentation form of the 255-octet wire limit.
+    ///     - See [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.4) for the limits.
+    /// - The syntax is the preferred name syntax, relaxed to allow a leading digit.
+    ///     - See [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.1) for the syntax.
+    ///     - See [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1) for the digit.
+    /// - A label cannot be empty, so leading, trailing & consecutive dots are invalid.
+    /// - The final label cannot be all-numeric, so `9999.com` is a name but `999.1.1.1` is not.
+    ///     - See [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1).
+    ///     - See [RFC 3696](https://www.rfc-editor.org/rfc/rfc3696#section-2).
+    /// - A name is ASCII, so it is always valid UTF-8.
+    /// - Unicode must first be converted to its A-label form.
+    ///     - See [RFC 5890](https://www.rfc-editor.org/rfc/rfc5890).
     ///
-    /// It diverges from those documents in four ways. Case is canonicalized rather than matched
-    /// case-insensitively ([RFC 4343](https://www.rfc-editor.org/rfc/rfc4343)): this function
-    /// requires lowercase and [`Self::is_valid_name_ignore_case`] accepts either. The trailing root
-    /// dot of a fully-qualified name is rejected. Underscores are rejected, so the service labels
-    /// of [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782) cannot be represented, even though
-    /// [RFC 2181](https://www.rfc-editor.org/rfc/rfc2181#section-11) permits any octet in a label.
-    /// A final label of `0x` followed by hex digits is rejected, since resolvers read it as an IPv4
-    /// number, so `127.0.0.0x1` is not a name.
+    /// # Divergences
+    /// - Case is canonicalized rather than matched case-insensitively.
+    ///     - Lowercase is required here; [`Self::is_valid_name_ignore_case`] accepts either case.
+    ///     - See [RFC 4343](https://www.rfc-editor.org/rfc/rfc4343).
+    /// - The trailing root dot of a fully-qualified name is rejected.
+    /// - Underscores are rejected.
+    ///     - This rules out [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782) service labels.
+    ///     - [RFC 2181](https://www.rfc-editor.org/rfc/rfc2181#section-11) permits any octet.
+    /// - A final label of `0x` followed by hex digits is rejected, so `127.0.0.0x1` is not a name.
+    ///     - Resolvers read such a label as an IPv4 number.
     ///
     /// # Examples
     /// ```
@@ -175,21 +186,24 @@ impl Domain {
     }
 
     /// Checks if the domain `name` is valid, accepting uppercase letters.
-    /// (see [`Self::is_valid_name`])
+    ///
+    /// See [`Self::is_valid_name`] for the rules.
     #[must_use]
     pub fn is_valid_name_ignore_case(name: &[u8]) -> bool {
         Self::classify_name(name) != NameClass::Invalid
     }
 
     /// Checks if the domain `name` is valid.
-    /// (see [`Self::is_valid_name`])
+    ///
+    /// See [`Self::is_valid_name`] for the rules.
     #[must_use]
     pub fn is_valid_name_str(name: &str) -> bool {
         Self::is_valid_name(name.as_bytes())
     }
 
     /// Checks if the domain `name` is valid, accepting uppercase letters.
-    /// (see [`Self::is_valid_name`])
+    ///
+    /// See [`Self::is_valid_name`] for the rules.
     #[must_use]
     pub fn is_valid_name_ignore_case_str(name: &str) -> bool {
         Self::is_valid_name_ignore_case(name.as_bytes())

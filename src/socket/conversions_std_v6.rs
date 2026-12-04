@@ -17,8 +17,8 @@ impl SocketAddressV6 {
     }
 }
 
+/// The `flow_info` & `scope_id` are discarded.
 impl From<SocketAddrV6> for SocketAddressV6 {
-    /// The `flow_info` & `scope_id` are discarded.
     fn from(socket: SocketAddrV6) -> Self {
         Self::new((*socket.ip()).into(), socket.port())
     }

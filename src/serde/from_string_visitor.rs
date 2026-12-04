@@ -3,8 +3,11 @@ use std::fmt::{Display, Formatter};
 use std::marker::PhantomData;
 use std::str::FromStr;
 
-/// A serde visitor that parses a string with `FromStr`, reusing the buffer of an owned string
-/// with the consuming `TryFrom<String>` conversion.
+/// A serde visitor that parses a string, reusing the buffer of an owned string.
+///
+/// # Notes
+/// - A borrowed string is parsed with `FromStr`.
+/// - An owned string is parsed with the consuming `TryFrom<String>` conversion.
 pub(in crate::serde) struct FromStringVisitor<T> {
     expecting: &'static str,
     phantom: PhantomData<fn() -> T>,

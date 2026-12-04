@@ -8,7 +8,7 @@ impl<'a> HostRef<'a> {
     ///
     /// # Notes
     /// - IP addresses must be unbracketed: `::1`, not `[::1]`.
-    /// - A domain must already be lowercase; use [`Host`](crate::Host) for normalization.
+    /// - A domain must already be lowercase; use [Host](crate::Host) for normalization.
     pub fn parse(text: &'a [u8]) -> Result<Self, ParseError> {
         if let Ok(ip) = IPAddress::parse(text) {
             Ok(ip.to_host_ref())

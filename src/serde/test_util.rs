@@ -2,7 +2,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::fmt::Debug;
 
-/// Asserts the value serializes to the `expected` JSON & deserializes back to an equal value.
+/// Asserts the `value` serializes to the `expected` JSON & deserializes back to an equal value.
 pub(in crate::serde) fn assert_json<T>(value: T, expected: &str)
 where
     T: Serialize + DeserializeOwned + PartialEq + Debug,
@@ -14,7 +14,7 @@ where
     assert_eq!(parsed, value, "value={:?}", value);
 }
 
-/// Asserts the value survives a postcard round trip & returns its encoded bytes.
+/// Asserts the `value` survives a postcard round trip & returns its encoded bytes.
 pub(in crate::serde) fn assert_postcard<T>(value: T) -> Vec<u8>
 where
     T: Serialize + DeserializeOwned + PartialEq + Debug,
