@@ -12,18 +12,18 @@ impl Authority {
     }
 
     /// Converts the authority to an endpoint.
-    pub fn to_endpoint(self) -> Result<Endpoint, Self> {
+    pub fn into_endpoint(self) -> Result<Endpoint, Self> {
         let (host, port): (Host, u16) = self.into();
-        match host.to_domain() {
+        match host.into_domain() {
             Ok(domain) => Ok(Endpoint::new(domain, port)),
             Err(host) => Err(Self::new(host, port)),
         }
     }
 
     /// Converts the authority to a socket address.
-    pub fn to_socket(self) -> Result<SocketAddress, Self> {
+    pub fn into_socket(self) -> Result<SocketAddress, Self> {
         let (host, port): (Host, u16) = self.into();
-        match host.to_ip() {
+        match host.into_ip() {
             Ok(ip) => Ok(SocketAddress::new(ip, port)),
             Err(host) => Err(Self::new(host, port)),
         }
@@ -38,7 +38,7 @@ impl<'a> From<AuthorityRef<'a>> for Authority {
 
 impl From<Endpoint> for Authority {
     fn from(endpoint: Endpoint) -> Self {
-        endpoint.to_authority()
+        endpoint.into_authority()
     }
 }
 
@@ -82,29 +82,29 @@ mod tests {
     }
 
     #[test]
-    fn to_endpoint() {
+    fn into_endpoint() {
         let authority: Authority = Authority::new(Host::Domain(Domain::localhost()), 80);
-        let result: Result<Endpoint, Authority> = authority.to_endpoint();
+        let result: Result<Endpoint, Authority> = authority.into_endpoint();
         let expected: Result<Endpoint, Authority> = Ok(Endpoint::new(Domain::localhost(), 80));
         assert_eq!(result, expected);
 
         let authority: Authority = Authority::new(IPv4Address::LOCALHOST.to_host(), 80);
-        let result: Result<Endpoint, Authority> = authority.to_endpoint();
+        let result: Result<Endpoint, Authority> = authority.into_endpoint();
         let expected: Result<Endpoint, Authority> =
             Err(Authority::new(IPv4Address::LOCALHOST.to_host(), 80));
         assert_eq!(result, expected);
     }
 
     #[test]
-    fn to_socket() {
+    fn into_socket() {
         let authority: Authority = Authority::new(IPv4Address::LOCALHOST.to_host(), 80);
-        let result: Result<SocketAddress, Authority> = authority.to_socket();
+        let result: Result<SocketAddress, Authority> = authority.into_socket();
         let expected: Result<SocketAddress, Authority> =
             Ok(IPv4Address::LOCALHOST.to_ip().to_socket(80));
         assert_eq!(result, expected);
 
         let authority: Authority = Authority::new(Host::Domain(Domain::localhost()), 80);
-        let result: Result<SocketAddress, Authority> = authority.to_socket();
+        let result: Result<SocketAddress, Authority> = authority.into_socket();
         let expected: Result<SocketAddress, Authority> =
             Err(Authority::new(Host::Domain(Domain::localhost()), 80));
         assert_eq!(result, expected);

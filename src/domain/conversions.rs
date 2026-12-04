@@ -9,12 +9,12 @@ impl Domain {
     }
 
     /// Converts the domain to an endpoint with the `port`.
-    pub const fn to_endpoint(self, port: u16) -> Endpoint {
+    pub const fn into_endpoint(self, port: u16) -> Endpoint {
         Endpoint::new(self, port)
     }
 
     /// Converts the domain to a host.
-    pub const fn to_host(self) -> Host {
+    pub const fn into_host(self) -> Host {
         Host::Domain(self)
     }
 }
@@ -29,7 +29,7 @@ impl TryFrom<Host> for Domain {
     type Error = Host;
 
     fn try_from(host: Host) -> Result<Self, Self::Error> {
-        host.to_domain()
+        host.into_domain()
     }
 }
 
@@ -54,17 +54,17 @@ mod tests {
     }
 
     #[test]
-    fn to_endpoint() {
+    fn into_endpoint() {
         let domain: Domain = Domain::localhost();
-        let result: Endpoint = domain.to_endpoint(80);
+        let result: Endpoint = domain.into_endpoint(80);
         let expected: Endpoint = Endpoint::new(Domain::localhost(), 80);
         assert_eq!(result, expected);
     }
 
     #[test]
-    fn to_host() {
+    fn into_host() {
         let domain: Domain = Domain::localhost();
-        let result: Host = domain.to_host();
+        let result: Host = domain.into_host();
         let expected: Host = Host::Domain(Domain::localhost());
         assert_eq!(result, expected);
     }
@@ -78,7 +78,7 @@ mod tests {
 
     #[test]
     fn try_from() {
-        let host: Host = Domain::localhost().to_host();
+        let host: Host = Domain::localhost().into_host();
         assert_eq!(Domain::try_from(host), Ok(Domain::localhost()));
 
         let host: Host = IPv4Address::LOCALHOST.to_host();

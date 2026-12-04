@@ -48,7 +48,7 @@ assert_eq!(authority.port(), 443);
 
 // You can easily convert between address types.
 let authority: Authority = "127.0.0.1:80".parse().unwrap();
-let socket: SocketAddress = authority.to_socket().unwrap();
+let socket: SocketAddress = authority.into_socket().unwrap();
 assert_eq!(socket.to_string(), "127.0.0.1:80");
 
 // You can even convert to the addresses provided in the standard library.

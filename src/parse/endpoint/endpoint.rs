@@ -13,7 +13,7 @@ impl Endpoint {
     pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
         let (domain, port): (&[u8], u16) = parse_port(text)?;
         let domain: Domain = Domain::parse(domain)?;
-        Ok(domain.to_endpoint(port))
+        Ok(domain.into_endpoint(port))
     }
 
     /// Parses an [Endpoint] from the `text`.
@@ -22,7 +22,7 @@ impl Endpoint {
             Ok((domain, port)) => {
                 let domain_len: usize = domain.len();
                 Domain::parse_string_prefix(text, domain_len)
-                    .map(|domain| domain.to_endpoint(port))
+                    .map(|domain| domain.into_endpoint(port))
                     .map_err(|text| InvalidAddressError::new(text, InvalidDomain))
             }
             Err(error) => Err(InvalidAddressError::new(text, error)),
@@ -43,7 +43,7 @@ mod tests {
     type TestCase<'a> = (&'a [u8], Result<Endpoint, ParseError>);
 
     fn endpoint(name: &str, port: u16) -> Endpoint {
-        Domain::try_from(name).unwrap().to_endpoint(port)
+        Domain::try_from(name).unwrap().into_endpoint(port)
     }
 
     #[test]

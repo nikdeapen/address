@@ -15,7 +15,7 @@ impl Host {
         if let Ok(ip) = IPAddress::parse(text) {
             Ok(ip.to_host())
         } else if let Ok(domain) = Domain::parse(text) {
-            Ok(domain.to_host())
+            Ok(domain.into_host())
         } else {
             Err(InvalidHost)
         }
@@ -28,7 +28,7 @@ impl Host {
         } else {
             let len: usize = text.len();
             Domain::parse_string_prefix(text, len)
-                .map(Domain::to_host)
+                .map(Domain::into_host)
                 .map_err(|text| InvalidAddressError::new(text, InvalidHost))
         }
     }
@@ -47,7 +47,7 @@ mod tests {
     type TestCase<'a> = (&'a [u8], Result<Host, ParseError>);
 
     fn host(name: &str) -> Host {
-        Domain::try_from(name).unwrap().to_host()
+        Domain::try_from(name).unwrap().into_host()
     }
 
     #[test]
@@ -120,7 +120,7 @@ mod tests {
         let ptr: *const u8 = text.as_ptr();
 
         let host: Host = Host::try_from(text).unwrap();
-        let domain: Domain = host.to_domain().unwrap();
+        let domain: Domain = host.into_domain().unwrap();
         let name: String = domain.into();
         assert_eq!(name, "www.example.com");
         assert_eq!(name.as_ptr(), ptr);

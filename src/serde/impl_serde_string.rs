@@ -131,15 +131,15 @@ mod tests {
     fn json() {
         assert_json(Domain::localhost(), "\"localhost\"");
         assert_json(Domain::example(), "\"example.com\"");
-        assert_json(Domain::localhost().to_endpoint(80), "\"localhost:80\"");
-        assert_json(Domain::localhost().to_host(), "\"localhost\"");
+        assert_json(Domain::localhost().into_endpoint(80), "\"localhost:80\"");
+        assert_json(Domain::localhost().into_host(), "\"localhost\"");
         assert_json(IPv4Address::LOCALHOST.to_host(), "\"127.0.0.1\"");
         assert_json(
-            Domain::localhost().to_host().to_authority(80),
+            Domain::localhost().into_host().into_authority(80),
             "\"localhost:80\"",
         );
         assert_json(
-            IPv6Address::LOCALHOST.to_host().to_authority(80),
+            IPv6Address::LOCALHOST.to_host().into_authority(80),
             "\"[::1]:80\"",
         );
     }
@@ -149,9 +149,9 @@ mod tests {
         let bytes: Vec<u8> = assert_postcard(Domain::localhost());
         assert_eq!(bytes.len(), 10, "a length prefix plus the 9 name bytes");
 
-        assert_postcard(Domain::example().to_endpoint(443));
-        assert_postcard(Domain::example().to_host());
-        assert_postcard(IPv4Address::LOCALHOST.to_host().to_authority(80));
+        assert_postcard(Domain::example().into_endpoint(443));
+        assert_postcard(Domain::example().into_host());
+        assert_postcard(IPv4Address::LOCALHOST.to_host().into_authority(80));
     }
 
     #[test]
@@ -186,7 +186,10 @@ mod tests {
         assert_eq!(domain, Domain::localhost());
 
         let authority: Authority = serde_json::from_str("\"LocalHost:80\"").unwrap();
-        assert_eq!(authority, Domain::localhost().to_host().to_authority(80));
+        assert_eq!(
+            authority,
+            Domain::localhost().into_host().into_authority(80)
+        );
 
         assert!(serde_json::from_str::<DomainRef>("\"LocalHost\"").is_err());
         assert!(serde_json::from_str::<AuthorityRef>("\"LocalHost:80\"").is_err());
@@ -200,7 +203,7 @@ mod tests {
         assert_eq!(domain, Domain::localhost());
 
         let host: Host = serde_json::from_str(json).unwrap();
-        assert_eq!(host, Domain::localhost().to_host());
+        assert_eq!(host, Domain::localhost().into_host());
 
         assert!(serde_json::from_str::<DomainRef>(json).is_err());
         assert!(serde_json::from_str::<HostRef>(json).is_err());
@@ -283,7 +286,7 @@ mod tests {
     fn zone() {
         let expected: Authority = IPv6Address::from([0xFE80, 0, 0, 0, 0, 0, 0, 1])
             .to_host()
-            .to_authority(80);
+            .into_authority(80);
         let json: &str = "\"[fe80::1%7]:80\"";
 
         let authority: Authority = serde_json::from_str(json).unwrap();

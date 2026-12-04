@@ -4,14 +4,6 @@ This document lists the issues with code that already exists.
 
 ## Addresses
 
-- Decide if `IPAddress`, `IPv4Address`, & `IPv6Address` keep the uppercase acronym.
-    - The API guidelines treat an acronym as one word: `IpAddress`.
-    - This includes the `IPAddress` variants of `Host` & `HostRef` and the `ParseError` variants.
-- Rename the consuming `to_*` fns on the owned types to `into_*`.
-    - `Domain::to_endpoint` & `Domain::to_host`.
-    - `Endpoint::to_authority`.
-    - `Host::to_domain`, `Host::to_ip`, & `Host::to_authority`.
-    - `Authority::to_endpoint` & `Authority::to_socket`.
 - Decide if the conversion errors should implement `Error`.
     - `Result<T, Self>` & `TryFrom::Error = Host` cannot use `?` into `Box<dyn Error>`.
 
