@@ -1,4 +1,4 @@
-use crate::{Host, HostRef, IPAddress, IPv4Address, IPv6Address, SocketAddressV4};
+use crate::{ConversionError, Host, HostRef, IPAddress, IPv4Address, IPv6Address, SocketAddressV4};
 
 impl IPv4Address {
     //! Conversions
@@ -40,7 +40,7 @@ impl IPv4Address {
 }
 
 impl TryFrom<IPAddress> for IPv4Address {
-    type Error = IPAddress;
+    type Error = ConversionError;
 
     fn try_from(ip: IPAddress) -> Result<Self, Self::Error> {
         ip.to_v4()
@@ -49,6 +49,7 @@ impl TryFrom<IPAddress> for IPv4Address {
 
 #[cfg(test)]
 mod tests {
+    use crate::ConversionError::NotIPv4Address;
     use crate::{Host, HostRef, IPAddress, IPv4Address, IPv6Address, SocketAddressV4};
 
     #[test]
@@ -99,6 +100,6 @@ mod tests {
         assert_eq!(IPv4Address::try_from(ip), Ok(IPv4Address::LOCALHOST));
 
         let ip: IPAddress = IPv6Address::LOCALHOST.to_ip();
-        assert_eq!(IPv4Address::try_from(ip), Err(ip));
+        assert_eq!(IPv4Address::try_from(ip), Err(NotIPv4Address));
     }
 }

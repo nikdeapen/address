@@ -1,4 +1,6 @@
-use crate::{Authority, AuthorityRef, Domain, Endpoint, EndpointRef};
+use crate::{
+    Authority, AuthorityRef, ConversionError, Domain, Endpoint, EndpointRef, InvalidConversionError,
+};
 
 impl Endpoint {
     //! Conversions
@@ -22,7 +24,7 @@ impl<'a> From<EndpointRef<'a>> for Endpoint {
 }
 
 impl TryFrom<Authority> for Endpoint {
-    type Error = Authority;
+    type Error = InvalidConversionError<Authority>;
 
     fn try_from(authority: Authority) -> Result<Self, Self::Error> {
         authority.into_endpoint()
@@ -30,7 +32,7 @@ impl TryFrom<Authority> for Endpoint {
 }
 
 impl<'a> TryFrom<AuthorityRef<'a>> for Endpoint {
-    type Error = AuthorityRef<'a>;
+    type Error = ConversionError;
 
     fn try_from(authority: AuthorityRef<'a>) -> Result<Self, Self::Error> {
         authority.to_endpoint()
@@ -39,7 +41,11 @@ impl<'a> TryFrom<AuthorityRef<'a>> for Endpoint {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Authority, AuthorityRef, Domain, DomainRef, Endpoint, EndpointRef, IPv4Address};
+    use crate::ConversionError::NotEndpoint;
+    use crate::{
+        Authority, AuthorityRef, Domain, DomainRef, Endpoint, EndpointRef, IPv4Address,
+        InvalidConversionError,
+    };
 
     #[test]
     fn to_ref() {
@@ -72,12 +78,15 @@ mod tests {
         assert_eq!(Endpoint::try_from(authority), Ok(expected.clone()));
 
         let authority: Authority = IPv4Address::LOCALHOST.to_host().into_authority(80);
-        assert_eq!(Endpoint::try_from(authority.clone()), Err(authority));
+        assert_eq!(
+            Endpoint::try_from(authority.clone()),
+            Err(InvalidConversionError::new(authority, NotEndpoint))
+        );
 
         let authority: AuthorityRef = DomainRef::LOCALHOST.to_host_ref().to_authority_ref(80);
         assert_eq!(Endpoint::try_from(authority), Ok(expected));
 
         let authority: AuthorityRef = IPv4Address::LOCALHOST.to_host_ref().to_authority_ref(80);
-        assert_eq!(Endpoint::try_from(authority), Err(authority));
+        assert_eq!(Endpoint::try_from(authority), Err(NotEndpoint));
     }
 }

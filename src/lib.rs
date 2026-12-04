@@ -4,6 +4,7 @@
 #![cfg_attr(docsrs, doc(auto_cfg))]
 
 pub use authority::*;
+pub use convert::*;
 pub use domain::*;
 pub use endpoint::*;
 pub use host::*;
@@ -12,6 +13,7 @@ pub use parse::*;
 pub use socket::*;
 
 mod authority;
+mod convert;
 mod domain;
 mod endpoint;
 mod host;

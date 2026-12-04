@@ -1,6 +1,7 @@
+use crate::ConversionError::{NotEndpoint, NotSocketAddress};
 use crate::{
-    Authority, AuthorityRef, Endpoint, EndpointRef, Host, SocketAddress, SocketAddressV4,
-    SocketAddressV6,
+    Authority, AuthorityRef, Endpoint, EndpointRef, Host, InvalidConversionError, SocketAddress,
+    SocketAddressV4, SocketAddressV6,
 };
 
 impl Authority {
@@ -12,20 +13,26 @@ impl Authority {
     }
 
     /// Converts the authority to an endpoint.
-    pub fn into_endpoint(self) -> Result<Endpoint, Self> {
+    pub fn into_endpoint(self) -> Result<Endpoint, InvalidConversionError<Self>> {
         let (host, port): (Host, u16) = self.into();
         match host.into_domain() {
             Ok(domain) => Ok(Endpoint::new(domain, port)),
-            Err(host) => Err(Self::new(host, port)),
+            Err(error) => {
+                let authority: Self = Self::new(error.into_value(), port);
+                Err(InvalidConversionError::new(authority, NotEndpoint))
+            }
         }
     }
 
     /// Converts the authority to a socket address.
-    pub fn into_socket(self) -> Result<SocketAddress, Self> {
+    pub fn into_socket(self) -> Result<SocketAddress, InvalidConversionError<Self>> {
         let (host, port): (Host, u16) = self.into();
         match host.into_ip() {
             Ok(ip) => Ok(SocketAddress::new(ip, port)),
-            Err(host) => Err(Self::new(host, port)),
+            Err(error) => {
+                let authority: Self = Self::new(error.into_value(), port);
+                Err(InvalidConversionError::new(authority, NotSocketAddress))
+            }
         }
     }
 }
@@ -68,9 +75,11 @@ impl From<SocketAddressV6> for Authority {
 
 #[cfg(test)]
 mod tests {
+    use crate::ConversionError::{NotEndpoint, NotSocketAddress};
     use crate::{
         Authority, AuthorityRef, Domain, DomainRef, Endpoint, EndpointRef, Host, HostRef,
-        IPv4Address, IPv6Address, SocketAddress, SocketAddressV4, SocketAddressV6,
+        IPv4Address, IPv6Address, InvalidConversionError, SocketAddress, SocketAddressV4,
+        SocketAddressV6,
     };
 
     #[test]
@@ -84,29 +93,38 @@ mod tests {
     #[test]
     fn into_endpoint() {
         let authority: Authority = Authority::new(Host::Domain(Domain::localhost()), 80);
-        let result: Result<Endpoint, Authority> = authority.into_endpoint();
-        let expected: Result<Endpoint, Authority> = Ok(Endpoint::new(Domain::localhost(), 80));
+        let result: Result<Endpoint, InvalidConversionError<Authority>> = authority.into_endpoint();
+        let expected: Result<Endpoint, InvalidConversionError<Authority>> =
+            Ok(Endpoint::new(Domain::localhost(), 80));
         assert_eq!(result, expected);
 
         let authority: Authority = Authority::new(IPv4Address::LOCALHOST.to_host(), 80);
-        let result: Result<Endpoint, Authority> = authority.into_endpoint();
-        let expected: Result<Endpoint, Authority> =
-            Err(Authority::new(IPv4Address::LOCALHOST.to_host(), 80));
+        let result: Result<Endpoint, InvalidConversionError<Authority>> = authority.into_endpoint();
+        let expected: Result<Endpoint, InvalidConversionError<Authority>> =
+            Err(InvalidConversionError::new(
+                Authority::new(IPv4Address::LOCALHOST.to_host(), 80),
+                NotEndpoint,
+            ));
         assert_eq!(result, expected);
     }
 
     #[test]
     fn into_socket() {
         let authority: Authority = Authority::new(IPv4Address::LOCALHOST.to_host(), 80);
-        let result: Result<SocketAddress, Authority> = authority.into_socket();
-        let expected: Result<SocketAddress, Authority> =
+        let result: Result<SocketAddress, InvalidConversionError<Authority>> =
+            authority.into_socket();
+        let expected: Result<SocketAddress, InvalidConversionError<Authority>> =
             Ok(IPv4Address::LOCALHOST.to_ip().to_socket(80));
         assert_eq!(result, expected);
 
         let authority: Authority = Authority::new(Host::Domain(Domain::localhost()), 80);
-        let result: Result<SocketAddress, Authority> = authority.into_socket();
-        let expected: Result<SocketAddress, Authority> =
-            Err(Authority::new(Host::Domain(Domain::localhost()), 80));
+        let result: Result<SocketAddress, InvalidConversionError<Authority>> =
+            authority.into_socket();
+        let expected: Result<SocketAddress, InvalidConversionError<Authority>> =
+            Err(InvalidConversionError::new(
+                Authority::new(Host::Domain(Domain::localhost()), 80),
+                NotSocketAddress,
+            ));
         assert_eq!(result, expected);
     }
 

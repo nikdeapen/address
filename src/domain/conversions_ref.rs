@@ -1,4 +1,4 @@
-use crate::{Domain, DomainRef, Endpoint, EndpointRef, Host, HostRef};
+use crate::{ConversionError, Domain, DomainRef, Endpoint, EndpointRef, Host, HostRef};
 
 impl<'a> DomainRef<'a> {
     //! Conversions
@@ -36,7 +36,7 @@ impl<'a> From<&'a Domain> for DomainRef<'a> {
 }
 
 impl<'a> TryFrom<HostRef<'a>> for DomainRef<'a> {
-    type Error = HostRef<'a>;
+    type Error = ConversionError;
 
     fn try_from(host: HostRef<'a>) -> Result<Self, Self::Error> {
         host.to_domain_ref()
@@ -45,6 +45,7 @@ impl<'a> TryFrom<HostRef<'a>> for DomainRef<'a> {
 
 #[cfg(test)]
 mod tests {
+    use crate::ConversionError::NotDomain;
     use crate::{Domain, DomainRef, Endpoint, EndpointRef, Host, HostRef, IPv4Address};
 
     #[test]
@@ -93,6 +94,6 @@ mod tests {
         assert_eq!(DomainRef::try_from(host), Ok(DomainRef::LOCALHOST));
 
         let host: HostRef = IPv4Address::LOCALHOST.to_host_ref();
-        assert_eq!(DomainRef::try_from(host), Err(host));
+        assert_eq!(DomainRef::try_from(host), Err(NotDomain));
     }
 }

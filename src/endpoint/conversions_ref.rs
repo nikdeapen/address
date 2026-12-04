@@ -1,4 +1,4 @@
-use crate::{Authority, AuthorityRef, Endpoint, EndpointRef};
+use crate::{Authority, AuthorityRef, ConversionError, Endpoint, EndpointRef};
 
 impl<'a> EndpointRef<'a> {
     //! Conversions
@@ -26,7 +26,7 @@ impl<'a> From<&'a Endpoint> for EndpointRef<'a> {
 }
 
 impl<'a> TryFrom<AuthorityRef<'a>> for EndpointRef<'a> {
-    type Error = AuthorityRef<'a>;
+    type Error = ConversionError;
 
     fn try_from(authority: AuthorityRef<'a>) -> Result<Self, Self::Error> {
         authority.to_endpoint_ref()
@@ -35,6 +35,7 @@ impl<'a> TryFrom<AuthorityRef<'a>> for EndpointRef<'a> {
 
 #[cfg(test)]
 mod tests {
+    use crate::ConversionError::NotEndpoint;
     use crate::{
         Authority, AuthorityRef, Domain, DomainRef, Endpoint, EndpointRef, Host, HostRef,
         IPv4Address,
@@ -75,6 +76,6 @@ mod tests {
         assert_eq!(EndpointRef::try_from(authority), Ok(expected));
 
         let authority: AuthorityRef = IPv4Address::LOCALHOST.to_host_ref().to_authority_ref(80);
-        assert_eq!(EndpointRef::try_from(authority), Err(authority));
+        assert_eq!(EndpointRef::try_from(authority), Err(NotEndpoint));
     }
 }

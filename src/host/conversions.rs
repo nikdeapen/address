@@ -1,4 +1,5 @@
-use crate::{Authority, Domain, DomainRef, Host, HostRef, IPAddress};
+use crate::ConversionError::{NotDomain, NotIPAddress};
+use crate::{Authority, Domain, DomainRef, Host, HostRef, IPAddress, InvalidConversionError};
 
 impl Host {
     //! Conversions
@@ -12,20 +13,20 @@ impl Host {
     }
 
     /// Converts the host to a domain.
-    pub fn into_domain(self) -> Result<Domain, Self> {
+    pub fn into_domain(self) -> Result<Domain, InvalidConversionError<Self>> {
         if let Self::Domain(domain) = self {
             Ok(domain)
         } else {
-            Err(self)
+            Err(InvalidConversionError::new(self, NotDomain))
         }
     }
 
     /// Converts the host to an IP address.
-    pub fn into_ip(self) -> Result<IPAddress, Self> {
+    pub fn into_ip(self) -> Result<IPAddress, InvalidConversionError<Self>> {
         if let Self::IPAddress(ip) = self {
             Ok(ip)
         } else {
-            Err(self)
+            Err(InvalidConversionError::new(self, NotIPAddress))
         }
     }
 
@@ -61,7 +62,10 @@ impl<A: Into<IPAddress>> From<A> for Host {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Authority, Domain, DomainRef, Host, HostRef, IPAddress, IPv4Address};
+    use crate::ConversionError::{NotDomain, NotIPAddress};
+    use crate::{
+        Authority, Domain, DomainRef, Host, HostRef, IPAddress, IPv4Address, InvalidConversionError,
+    };
 
     #[test]
     fn to_ref() {
@@ -79,26 +83,31 @@ mod tests {
     #[test]
     fn into_domain() {
         let host: Host = Domain::localhost().into_host();
-        let result: Result<Domain, Host> = host.into_domain();
-        let expected: Result<Domain, Host> = Ok(Domain::localhost());
+        let result: Result<Domain, InvalidConversionError<Host>> = host.into_domain();
+        let expected: Result<Domain, InvalidConversionError<Host>> = Ok(Domain::localhost());
         assert_eq!(result, expected);
 
         let host: Host = IPv4Address::LOCALHOST.to_host();
-        let result: Result<Domain, Host> = host.into_domain();
-        let expected: Result<Domain, Host> = Err(IPv4Address::LOCALHOST.to_host());
+        let result: Result<Domain, InvalidConversionError<Host>> = host.into_domain();
+        let expected: Result<Domain, InvalidConversionError<Host>> = Err(
+            InvalidConversionError::new(IPv4Address::LOCALHOST.to_host(), NotDomain),
+        );
         assert_eq!(result, expected);
     }
 
     #[test]
     fn into_ip() {
         let host: Host = IPv4Address::LOCALHOST.to_host();
-        let result: Result<IPAddress, Host> = host.into_ip();
-        let expected: Result<IPAddress, Host> = Ok(IPv4Address::LOCALHOST.to_ip());
+        let result: Result<IPAddress, InvalidConversionError<Host>> = host.into_ip();
+        let expected: Result<IPAddress, InvalidConversionError<Host>> =
+            Ok(IPv4Address::LOCALHOST.to_ip());
         assert_eq!(result, expected);
 
         let host: Host = Domain::localhost().into_host();
-        let result: Result<IPAddress, Host> = host.into_ip();
-        let expected: Result<IPAddress, Host> = Err(Domain::localhost().into_host());
+        let result: Result<IPAddress, InvalidConversionError<Host>> = host.into_ip();
+        let expected: Result<IPAddress, InvalidConversionError<Host>> = Err(
+            InvalidConversionError::new(Domain::localhost().into_host(), NotIPAddress),
+        );
         assert_eq!(result, expected);
     }
 
