@@ -4,8 +4,6 @@ This document lists the issues with code that already exists.
 
 ## Parse
 
-- Decide if underscores & the trailing root dot stay rejected before 1.0.
-    - `my_service:8080` is a common Docker name that cannot be parsed.
 - Decide if an IPv6 zone is rejected or kept rather than dropped.
     - `[fe80::1%2]:80` & `[fe80::1%3]:80` parse as equal socket addresses.
     - The `From<SocketAddr>` & `From<SocketAddrV6>` impls drop the `scope_id` the same way.

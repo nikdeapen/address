@@ -24,7 +24,7 @@ impl Domain {
                 let c: u8 = label[i];
                 if c.is_ascii_uppercase() {
                     class = NameClass::MixedCase;
-                } else if !(c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-') {
+                } else if !matches!(c, b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_') {
                     return NameClass::Invalid;
                 }
                 i += 1;
@@ -36,12 +36,14 @@ impl Domain {
     /// Checks if the domain `label` is valid.
     ///
     /// # Notes
-    /// - A label is 1 to [`Self::MAX_LABEL_LEN`] bytes of ASCII lowercase letters, digits & dashes.
+    /// - A label is 1 to [`Self::MAX_LABEL_LEN`] bytes.
+    /// - The bytes are ASCII lowercase letters, digits, dashes & underscores.
     /// - A label cannot start or end with a dash.
     /// - Uppercase letters are only valid with [`Self::is_valid_label_ignore_case`].
-    /// - The syntax is the preferred name syntax, relaxed to allow a leading digit.
+    /// - The syntax is the preferred name syntax, relaxed to allow a leading digit & underscores.
     ///     - See [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.1) for the syntax.
     ///     - See [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1) for the digit.
+    ///     - See [RFC 2181](https://www.rfc-editor.org/rfc/rfc2181#section-11) for the underscores.
     /// - See [`Self::is_valid_name`] for how the crate diverges from those documents.
     #[must_use]
     pub fn is_valid_label(label: &[u8]) -> bool {
@@ -148,9 +150,13 @@ impl Domain {
     /// - A name is 1 to [`Self::MAX_NAME_LEN`] bytes of dot-separated valid labels.
     ///     - The limit is the presentation form of the 255-octet wire limit.
     ///     - See [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.4) for the limits.
-    /// - The syntax is the preferred name syntax, relaxed to allow a leading digit.
+    /// - The syntax is the preferred name syntax, relaxed to allow a leading digit & underscores.
     ///     - See [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035#section-2.3.1) for the syntax.
     ///     - See [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1) for the digit.
+    ///     - See [RFC 2181](https://www.rfc-editor.org/rfc/rfc2181#section-11) for the underscores.
+    /// - An underscore allows service labels, but such a name is not a hostname.
+    ///     - See [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782) for the service labels.
+    ///     - See [`Self::is_hostname`] for the hostname check.
     /// - A label cannot be empty, so leading, trailing & consecutive dots are invalid.
     /// - The final label cannot be all-numeric, so `9999.com` is a name but `999.1.1.1` is not.
     ///     - See [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1).
@@ -164,9 +170,6 @@ impl Domain {
     ///     - Lowercase is required here; [`Self::is_valid_name_ignore_case`] accepts either case.
     ///     - See [RFC 4343](https://www.rfc-editor.org/rfc/rfc4343).
     /// - The trailing root dot of a fully-qualified name is rejected.
-    /// - Underscores are rejected.
-    ///     - This rules out [RFC 2782](https://www.rfc-editor.org/rfc/rfc2782) service labels.
-    ///     - [RFC 2181](https://www.rfc-editor.org/rfc/rfc2181#section-11) permits any octet.
     /// - A final label of `0x` followed by hex digits is rejected, so `127.0.0.0x1` is not a name.
     ///     - Resolvers read such a label as an IPv4 number.
     ///
@@ -175,9 +178,9 @@ impl Domain {
     /// use address::Domain;
     ///
     /// assert!(Domain::is_valid_name(b"www.example.com"));
+    /// assert!(Domain::is_valid_name(b"my_service"));
     /// assert!(!Domain::is_valid_name(b"Example.com"));
     /// assert!(!Domain::is_valid_name(b"example.com."));
-    /// assert!(!Domain::is_valid_name(b"local_host"));
     /// assert!(!Domain::is_valid_name(b"127.0.0.1"));
     /// ```
     #[must_use]
@@ -226,6 +229,12 @@ mod tests {
             ("a--a", true, true),
             ("a-a", true, true),
             ("a-a-a", true, true),
+            ("_", true, true),
+            ("_a", true, true),
+            ("a_", true, true),
+            ("a_a", true, true),
+            ("A_Z", false, true),
+            ("a!a", false, false),
         ];
 
         for (label, expected, expected_ignore_case) in test_cases {
@@ -264,6 +273,10 @@ mod tests {
             ("a.a", true, true),
             ("a.a.a", true, true),
             ("a-a.a-a.a-a", true, true),
+            ("a_a", true, true),
+            ("_a._a.a", true, true),
+            ("A_A.a", false, true),
+            ("a!a.a", false, false),
         ];
 
         for (name, expected, expected_ignore_case) in test_cases {
@@ -281,6 +294,7 @@ mod tests {
             ("9999.com", true),
             ("123.example.com", true),
             ("example.1-2", true),
+            ("example.1_2", true),
             ("1.1", false),
             ("999.1.1.1", false),
             ("127.0.0.1", false),

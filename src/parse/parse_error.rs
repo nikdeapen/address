@@ -6,7 +6,7 @@ use std::fmt::{Display, Formatter};
 /// ```
 /// use address::{Domain, ParseError};
 ///
-/// let error: ParseError = "bad_name".parse::<Domain>().unwrap_err();
+/// let error: ParseError = "bad name".parse::<Domain>().unwrap_err();
 /// assert_eq!(error, ParseError::InvalidDomain);
 /// assert_eq!(error.to_string(), "invalid domain");
 /// ```

@@ -88,6 +88,24 @@ impl<'a> DomainRef<'a> {
     pub const fn name(self) -> &'a str {
         self.name
     }
+
+    /// Checks if the domain is a hostname.
+    ///
+    /// # Notes
+    /// - A hostname has no underscores.
+    ///     - See [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1).
+    #[must_use]
+    pub const fn is_hostname(self) -> bool {
+        let name: &[u8] = self.name.as_bytes();
+        let mut i: usize = 0;
+        while i < name.len() {
+            if name[i] == b'_' {
+                return false;
+            }
+            i += 1;
+        }
+        true
+    }
 }
 
 #[cfg(test)]
@@ -113,6 +131,9 @@ mod tests {
 
         let domain: DomainRef = DomainRef::from_static("localhost");
         assert_eq!(domain, DomainRef::LOCALHOST);
+
+        const SERVICE: DomainRef = DomainRef::from_static("my_service");
+        assert_eq!(SERVICE.name, "my_service");
     }
 
     #[test]
@@ -122,7 +143,7 @@ mod tests {
             "Example.com",
             "example.com.",
             "example..com",
-            "local_host",
+            "local!host",
             "127.0.0.1",
             "127.0.0.0x1",
         ];
@@ -145,5 +166,20 @@ mod tests {
     fn properties() {
         let domain: DomainRef = DomainRef::LOCALHOST;
         assert_eq!(domain.name(), "localhost");
+    }
+
+    #[test]
+    fn is_hostname() {
+        let test_cases: &[(&str, bool)] = &[
+            ("localhost", true),
+            ("a-b.example.com", true),
+            ("my_service", false),
+            ("_sip._tcp.example.com", false),
+        ];
+
+        for (name, expected) in test_cases {
+            let domain: DomainRef = DomainRef::try_from(*name).unwrap();
+            assert_eq!(domain.is_hostname(), *expected, "name={}", name);
+        }
     }
 }

@@ -78,6 +78,7 @@ mod tests {
                 Ok(authority("www.example.com", 443)),
             ),
             (b"A-B.C--D.EXAMPLE:0", Ok(authority("a-b.c--d.example", 0))),
+            (b"My_Service:8080", Ok(authority("my_service", 8080))),
             (
                 b"127.0.0.1:80",
                 Ok(IPv4Address::LOCALHOST.to_host().into_authority(80)),
@@ -103,7 +104,6 @@ mod tests {
             (b"2001:db8::1", Err(InvalidAuthority)),
             (b"::80", Err(InvalidAuthority)),
             (b":80", Err(InvalidHost)),
-            (b"Local_Host:80", Err(InvalidHost)),
             (b"Local!Host:80", Err(InvalidHost)),
             (b"\xFF:80", Err(InvalidHost)),
             ("ü:80".as_bytes(), Err(InvalidHost)),
