@@ -70,8 +70,8 @@ impl From<[u16; 8]> for IPv6Address {
     }
 }
 
+/// The `value` is treated as big-endian. (`0x1` -> `::1`)
 impl From<u128> for IPv6Address {
-    /// The `value` is treated as big-endian. (`0x1` -> `::1`)
     fn from(value: u128) -> Self {
         Self::new(value.to_be_bytes())
     }
@@ -89,8 +89,8 @@ impl From<IPv6Address> for [u16; 8] {
     }
 }
 
+/// The `ip` is converted to big-endian. (`::1` -> `0x1`)
 impl From<IPv6Address> for u128 {
-    /// The `ip` is converted to big-endian. (`::1` -> `0x1`)
     fn from(ip: IPv6Address) -> Self {
         Self::from_be_bytes(ip.address())
     }

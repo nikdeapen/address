@@ -1,7 +1,7 @@
 /// Parses the unsigned decimal `text`.
 ///
 /// # Notes
-/// - The text must be decimal digits only, with no sign.
+/// - The `text` must be decimal digits only, with no sign.
 /// - Leading zeros are allowed.
 pub(crate) fn parse_digits(text: &[u8]) -> Option<u32> {
     if text.is_empty() {

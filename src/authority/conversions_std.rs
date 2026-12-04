@@ -1,8 +1,8 @@
 use crate::{Authority, SocketAddress, SocketAddressV4, SocketAddressV6};
 use std::net::{SocketAddr, SocketAddrV4, SocketAddrV6};
 
+/// The `flow_info` & `scope_id` are discarded for IPv6 socket addresses.
 impl From<SocketAddr> for Authority {
-    /// The `flow_info` & `scope_id` are discarded for IPv6 socket addresses.
     fn from(socket: SocketAddr) -> Self {
         SocketAddress::from(socket).to_authority()
     }
@@ -14,8 +14,8 @@ impl From<SocketAddrV4> for Authority {
     }
 }
 
+/// The `flow_info` & `scope_id` are discarded.
 impl From<SocketAddrV6> for Authority {
-    /// The `flow_info` & `scope_id` are discarded.
     fn from(socket: SocketAddrV6) -> Self {
         SocketAddressV6::from(socket).to_authority()
     }

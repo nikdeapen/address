@@ -8,7 +8,7 @@ impl<'a> DomainRef<'a> {
     ///
     /// # Notes
     /// - Dot-separated ASCII labels. (see [`Domain::is_valid_name`])
-    /// - The name must already be lowercase; use [`Domain`](crate::Domain) for normalization.
+    /// - The name must already be lowercase; use [Domain] for normalization.
     pub fn parse(text: &'a [u8]) -> Result<Self, ParseError> {
         if Domain::is_valid_name(text) {
             let name: &str = unsafe { std::str::from_utf8_unchecked(text) };

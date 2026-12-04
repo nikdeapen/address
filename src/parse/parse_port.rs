@@ -8,13 +8,13 @@ use crate::{ParseError, parse_digits};
 /// - Leading zeros are allowed, matching the standard library.
 ///
 /// # Examples
-/// `localhost:80` -> `Ok(("localhost", 80))`
-/// `:80`          -> `Ok(("", 80))`
-/// `:080`         -> `Ok(("", 80))`
-/// `:0`           -> `Ok(("", 0))`
-/// `:8x`          -> `Err(InvalidPort)`
-/// `:+80`         -> `Err(InvalidPort)`
-/// `80`           -> `Err(InvalidPort)`
+/// - `localhost:80` -> `Ok(("localhost", 80))`
+/// - `:80`          -> `Ok(("", 80))`
+/// - `:080`         -> `Ok(("", 80))`
+/// - `:0`           -> `Ok(("", 0))`
+/// - `:8x`          -> `Err(InvalidPort)`
+/// - `:+80`         -> `Err(InvalidPort)`
+/// - `80`           -> `Err(InvalidPort)`
 pub(crate) fn parse_port(text: &[u8]) -> Result<(&[u8], u16), ParseError> {
     let colon: usize = text.iter().rposition(|c| *c == b':').ok_or(InvalidPort)?;
     let port: u16 = parse_digits(&text[colon + 1..])

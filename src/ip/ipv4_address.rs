@@ -49,8 +49,8 @@ impl From<(u8, u8, u8, u8)> for IPv4Address {
     }
 }
 
+/// The `value` is treated as big-endian. (`0x7F000001` -> `127.0.0.1`)
 impl From<u32> for IPv4Address {
-    /// The `value` is treated as big-endian. (`0x7F000001` -> `127.0.0.1`)
     fn from(value: u32) -> Self {
         Self::new(value.to_be_bytes())
     }
@@ -68,8 +68,8 @@ impl From<IPv4Address> for (u8, u8, u8, u8) {
     }
 }
 
+/// The `ip` is converted to big-endian. (`127.0.0.1` -> `0x7F000001`)
 impl From<IPv4Address> for u32 {
-    /// The `ip` is converted to big-endian. (`127.0.0.1` -> `0x7F000001`)
     fn from(ip: IPv4Address) -> Self {
         Self::from_be_bytes(ip.address())
     }

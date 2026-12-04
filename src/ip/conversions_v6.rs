@@ -6,9 +6,10 @@ impl IPv6Address {
 
     /// Converts an IPv4-compatible or IPv4-mapped address to an IPv4 address.
     ///
-    /// Any address in `::/96` matches the compatible pattern, so `::1` converts to `0.0.0.1` even
-    /// though it is the IPv6 loopback, not an embedded IPv4 address. Use [`Self::to_v4_mapped`]
-    /// to accept only mapped addresses.
+    /// # Notes
+    /// - Any address in `::/96` matches the compatible pattern.
+    ///     - This includes `::1`, the IPv6 loopback, which converts to `0.0.0.1`.
+    /// - Use [`Self::to_v4_mapped`] to accept only mapped addresses.
     pub const fn to_v4(self) -> Result<IPv4Address, ConversionError> {
         match self.address() {
             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, a, b, c, d] => Ok(IPv4Address::new([a, b, c, d])),

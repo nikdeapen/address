@@ -1,8 +1,10 @@
 use crate::{IPAddress, IPv4Address, IPv6Address};
 
-/// Implements `Serialize` and `Deserialize` for an owned type that serializes as its `Display`
-/// string in human-readable formats and as the `$bin` type in other formats, converting through
-/// their `From` impls.
+/// Implements `Serialize` & `Deserialize` for an owned type with a string form & a binary form.
+///
+/// # Notes
+/// - Human-readable formats use the `Display` string.
+/// - Other formats use the `$bin` type, converting through the `From` impls.
 macro_rules! impl_serde_string_or_binary {
     ($ty:ident, $expecting:literal, $bin:ty) => {
         impl ::serde::Serialize for crate::$ty {

@@ -11,7 +11,7 @@ impl IPAddress {
     /// # Notes
     /// - No leading zeros, matching the standard library. (`127.0.0.01` is invalid)
     /// - The embedded IPv4 form is accepted. (`::ffff:1.2.3.4`)
-    /// - Brackets & zones are not accepted; see [`SocketAddress`](crate::SocketAddress).
+    /// - Brackets & zones are not accepted; see [SocketAddress](crate::SocketAddress).
     pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
         const MAX_STR_LEN: usize = "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255".len();
         if text.len() > MAX_STR_LEN || !text.is_ascii() {

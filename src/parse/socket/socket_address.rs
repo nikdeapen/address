@@ -11,9 +11,9 @@ impl SocketAddress {
     /// # Notes
     /// - An IPv6 address must be bracketed: `[::1]:80`.
     /// - A numeric IPv6 zone is accepted & ignored: `[fe80::1%1]:80` parses as `[fe80::1]:80`.
-    /// - The error is the one [`SocketAddressV6`](crate::SocketAddressV6) returns if the address is
-    ///   bracketed or contains a colon, or the one [`SocketAddressV4`](crate::SocketAddressV4)
-    ///   returns otherwise.
+    /// - The error is the one the IPv4 or the IPv6 socket address parser returns.
+    ///     - A bracketed address or one with a colon: [SocketAddressV6](crate::SocketAddressV6)
+    ///     - Any other address: [SocketAddressV4](crate::SocketAddressV4)
     pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
         let (ip, port): (&[u8], u16) = parse_port(text)?;
         let ip: IPAddress = if ip.starts_with(b"[") {

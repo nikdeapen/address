@@ -12,9 +12,3 @@ This document lists the issues with code that already exists.
 - Resolve the `xn--a.example` asymmetry between `parse`, `parse_unicode`, & `to_unicode`.
     - `parse` accepts the name, but `parse_unicode` rejects it & `to_unicode` fails on it.
 - Reduce the 8 `is_valid_*` fns to 4 by taking `impl AsRef<[u8]>`.
-
-## Docs
-
-- Add `# Errors` sections to the fallible public fns.
-- Split the wrapped doc comments into bullets or paragraphs.
-    - Most are in `parse/domain/validation.rs`.

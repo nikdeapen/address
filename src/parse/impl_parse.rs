@@ -22,10 +22,10 @@ macro_rules! impl_parse {
 /// Implements `TryFrom<String>` for an owned type, delegating to its string parser.
 macro_rules! impl_parse_string {
     ($ty:ident) => {
+        /// The `text` is returned unmodified in the error.
         impl TryFrom<String> for crate::$ty {
             type Error = crate::InvalidAddressError<String>;
 
-            /// The `text` is returned unmodified in the error.
             fn try_from(text: String) -> Result<Self, Self::Error> {
                 Self::parse_string(text)
             }

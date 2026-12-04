@@ -6,7 +6,7 @@ impl<'a> EndpointRef<'a> {
     /// Parses an [EndpointRef] from the `text`.
     ///
     /// # Notes
-    /// - The domain must already be lowercase; use [`Endpoint`](crate::Endpoint) for normalization.
+    /// - The domain must already be lowercase; use [Endpoint](crate::Endpoint) for normalization.
     pub fn parse(text: &'a [u8]) -> Result<Self, ParseError> {
         let (domain, port): (&[u8], u16) = parse_port(text)?;
         let domain: DomainRef = DomainRef::parse(domain)?;
