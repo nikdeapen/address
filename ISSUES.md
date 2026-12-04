@@ -2,12 +2,6 @@
 
 This document lists the issues with code that already exists.
 
-## Project
-
-- Raise the `serde` version floor to one that is tested.
-    - `serde = "1.0"` cannot resolve with minimal versions.
-    - The tests pass at `1.0.130` & fail to compile at `1.0.103`.
-
 ## Addresses
 
 - Decide if `IPAddress`, `IPv4Address`, & `IPv6Address` keep the uppercase acronym.
