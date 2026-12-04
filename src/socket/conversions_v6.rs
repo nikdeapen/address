@@ -1,4 +1,4 @@
-use crate::{Authority, AuthorityRef, SocketAddress, SocketAddressV6};
+use crate::{Authority, AuthorityRef, ConversionError, SocketAddress, SocketAddressV6};
 
 impl SocketAddressV6 {
     //! Conversions
@@ -20,7 +20,7 @@ impl SocketAddressV6 {
 }
 
 impl TryFrom<SocketAddress> for SocketAddressV6 {
-    type Error = SocketAddress;
+    type Error = ConversionError;
 
     fn try_from(socket: SocketAddress) -> Result<Self, Self::Error> {
         socket.to_v6()
@@ -29,6 +29,7 @@ impl TryFrom<SocketAddress> for SocketAddressV6 {
 
 #[cfg(test)]
 mod tests {
+    use crate::ConversionError::NotSocketAddressV6;
     use crate::{
         Authority, AuthorityRef, Host, HostRef, IPAddress, IPv4Address, IPv6Address, SocketAddress,
         SocketAddressV6,
@@ -65,6 +66,6 @@ mod tests {
         assert_eq!(SocketAddressV6::try_from(socket), Ok(expected));
 
         let socket: SocketAddress = IPv4Address::LOCALHOST.to_ip().to_socket(80);
-        assert_eq!(SocketAddressV6::try_from(socket), Err(socket));
+        assert_eq!(SocketAddressV6::try_from(socket), Err(NotSocketAddressV6));
     }
 }

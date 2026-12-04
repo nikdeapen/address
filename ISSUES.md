@@ -2,11 +2,6 @@
 
 This document lists the issues with code that already exists.
 
-## Addresses
-
-- Decide if the conversion errors should implement `Error`.
-    - `Result<T, Self>` & `TryFrom::Error = Host` cannot use `?` into `Box<dyn Error>`.
-
 ## Parse
 
 - Decide if underscores & the trailing root dot stay rejected before 1.0.

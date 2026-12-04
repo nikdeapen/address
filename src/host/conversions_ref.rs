@@ -1,4 +1,7 @@
-use crate::{Authority, AuthorityRef, Domain, DomainRef, Host, HostRef, IPAddress};
+use crate::ConversionError::{NotDomain, NotIPAddress};
+use crate::{
+    Authority, AuthorityRef, ConversionError, Domain, DomainRef, Host, HostRef, IPAddress,
+};
 
 impl<'a> HostRef<'a> {
     //! Conversions
@@ -12,29 +15,29 @@ impl<'a> HostRef<'a> {
     }
 
     /// Converts the host reference to a domain.
-    pub fn to_domain(self) -> Result<Domain, Self> {
+    pub fn to_domain(self) -> Result<Domain, ConversionError> {
         if let Self::Domain(domain) = self {
             Ok(domain.to_domain())
         } else {
-            Err(self)
+            Err(NotDomain)
         }
     }
 
     /// Converts the host reference to a domain reference.
-    pub const fn to_domain_ref(self) -> Result<DomainRef<'a>, Self> {
+    pub const fn to_domain_ref(self) -> Result<DomainRef<'a>, ConversionError> {
         if let Self::Domain(domain) = self {
             Ok(domain)
         } else {
-            Err(self)
+            Err(NotDomain)
         }
     }
 
     /// Converts the host reference to an IP address.
-    pub const fn to_ip(self) -> Result<IPAddress, Self> {
+    pub const fn to_ip(self) -> Result<IPAddress, ConversionError> {
         if let Self::IPAddress(ip) = self {
             Ok(ip)
         } else {
-            Err(self)
+            Err(NotIPAddress)
         }
     }
 
@@ -69,8 +72,10 @@ impl<'a, A: Into<IPAddress>> From<A> for HostRef<'a> {
 
 #[cfg(test)]
 mod tests {
+    use crate::ConversionError::{NotDomain, NotIPAddress};
     use crate::{
-        Authority, AuthorityRef, Domain, DomainRef, Host, HostRef, IPAddress, IPv4Address,
+        Authority, AuthorityRef, ConversionError, Domain, DomainRef, Host, HostRef, IPAddress,
+        IPv4Address,
     };
 
     #[test]
@@ -89,34 +94,34 @@ mod tests {
     #[test]
     fn to_domain() {
         let host: HostRef = DomainRef::LOCALHOST.to_host_ref();
-        let result: Result<Domain, HostRef> = host.to_domain();
-        let expected: Result<Domain, HostRef> = Ok(Domain::localhost());
+        let result: Result<Domain, ConversionError> = host.to_domain();
+        let expected: Result<Domain, ConversionError> = Ok(Domain::localhost());
         assert_eq!(result, expected);
 
-        let result: Result<DomainRef, HostRef> = host.to_domain_ref();
-        let expected: Result<DomainRef, HostRef> = Ok(DomainRef::LOCALHOST);
+        let result: Result<DomainRef, ConversionError> = host.to_domain_ref();
+        let expected: Result<DomainRef, ConversionError> = Ok(DomainRef::LOCALHOST);
         assert_eq!(result, expected);
 
         let host: HostRef = IPv4Address::LOCALHOST.to_host_ref();
-        let result: Result<Domain, HostRef> = host.to_domain();
-        let expected: Result<Domain, HostRef> = Err(host);
+        let result: Result<Domain, ConversionError> = host.to_domain();
+        let expected: Result<Domain, ConversionError> = Err(NotDomain);
         assert_eq!(result, expected);
 
-        let result: Result<DomainRef, HostRef> = host.to_domain_ref();
-        let expected: Result<DomainRef, HostRef> = Err(host);
+        let result: Result<DomainRef, ConversionError> = host.to_domain_ref();
+        let expected: Result<DomainRef, ConversionError> = Err(NotDomain);
         assert_eq!(result, expected);
     }
 
     #[test]
     fn to_ip() {
         let host: HostRef = IPv4Address::LOCALHOST.to_host_ref();
-        let result: Result<IPAddress, HostRef> = host.to_ip();
-        let expected: Result<IPAddress, HostRef> = Ok(IPv4Address::LOCALHOST.to_ip());
+        let result: Result<IPAddress, ConversionError> = host.to_ip();
+        let expected: Result<IPAddress, ConversionError> = Ok(IPv4Address::LOCALHOST.to_ip());
         assert_eq!(result, expected);
 
         let host: HostRef = DomainRef::LOCALHOST.to_host_ref();
-        let result: Result<IPAddress, HostRef> = host.to_ip();
-        let expected: Result<IPAddress, HostRef> = Err(host);
+        let result: Result<IPAddress, ConversionError> = host.to_ip();
+        let expected: Result<IPAddress, ConversionError> = Err(NotIPAddress);
         assert_eq!(result, expected);
     }
 
