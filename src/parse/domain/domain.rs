@@ -74,8 +74,12 @@ mod tests {
             (b"WWW.Example.COM", Ok(domain("www.example.com"))),
             (b"A-B.C--D.EXAMPLE", Ok(domain("a-b.c--d.example"))),
             (b"123.EXAMPLE", Ok(domain("123.example"))),
+            (b"Local_Host", Ok(domain("local_host"))),
+            (
+                b"_SIP._TCP.Example.com",
+                Ok(domain("_sip._tcp.example.com")),
+            ),
             (b"Local!Host", Err(InvalidDomain)),
-            (b"Local_Host", Err(InvalidDomain)),
             (b"127.0.0.1", Err(InvalidDomain)),
             (b"\xFF", Err(InvalidDomain)),
             ("ü".as_bytes(), Err(InvalidDomain)),

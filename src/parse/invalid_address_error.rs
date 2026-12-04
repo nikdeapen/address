@@ -7,10 +7,10 @@ use std::fmt::{Debug, Display, Formatter};
 /// ```
 /// use address::{Domain, InvalidAddressError, ParseError};
 ///
-/// let text: String = String::from("bad_name");
+/// let text: String = String::from("bad name");
 /// let error: InvalidAddressError<String> = Domain::try_from(text).unwrap_err();
 /// assert_eq!(error.error(), ParseError::InvalidDomain);
-/// assert_eq!(error.into_value(), "bad_name");
+/// assert_eq!(error.into_value(), "bad name");
 /// ```
 #[derive(Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub struct InvalidAddressError<T> {
@@ -73,20 +73,20 @@ mod tests {
     use crate::{InvalidAddressError, ParseError};
 
     fn invalid_domain() -> InvalidAddressError<String> {
-        InvalidAddressError::new(String::from("bad_name"), InvalidDomain)
+        InvalidAddressError::new(String::from("bad name"), InvalidDomain)
     }
 
     #[test]
     fn properties() {
         let error: InvalidAddressError<String> = invalid_domain();
-        assert_eq!(error.value().as_str(), "bad_name");
+        assert_eq!(error.value().as_str(), "bad name");
         assert_eq!(error.error(), InvalidDomain);
     }
 
     #[test]
     fn deconstruction() {
         let value: String = invalid_domain().into_value();
-        assert_eq!(value, "bad_name");
+        assert_eq!(value, "bad name");
 
         let error: ParseError = invalid_domain().into();
         assert_eq!(error, InvalidDomain);

@@ -59,6 +59,7 @@ mod tests {
             (b"LocalHost", Ok(host("localhost"))),
             (b"WWW.Example.COM", Ok(host("www.example.com"))),
             (b"A-B.C--D.EXAMPLE", Ok(host("a-b.c--d.example"))),
+            (b"Local_Host", Ok(host("local_host"))),
             (b"127.0.0.1", Ok(IPv4Address::LOCALHOST.to_host())),
             (b"::1", Ok(IPv6Address::LOCALHOST.to_host())),
             (
@@ -67,7 +68,6 @@ mod tests {
             ),
             (b"[::1]", Err(InvalidHost)),
             (b"127.0.0.0x1", Err(InvalidHost)),
-            (b"Local_Host", Err(InvalidHost)),
             (b"Local!Host", Err(InvalidHost)),
             (b"\xFF", Err(InvalidHost)),
             ("ü".as_bytes(), Err(InvalidHost)),

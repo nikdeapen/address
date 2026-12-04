@@ -71,6 +71,27 @@ impl Domain {
     pub const fn name(&self) -> &str {
         self.name.as_str()
     }
+
+    /// Checks if the domain is a hostname.
+    ///
+    /// # Notes
+    /// - A hostname has no underscores.
+    ///     - See [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123#section-2.1).
+    ///
+    /// # Examples
+    /// ```
+    /// use address::Domain;
+    ///
+    /// let domain: Domain = "example.com".parse().unwrap();
+    /// assert!(domain.is_hostname());
+    ///
+    /// let domain: Domain = "my_service".parse().unwrap();
+    /// assert!(!domain.is_hostname());
+    /// ```
+    #[must_use]
+    pub fn is_hostname(&self) -> bool {
+        self.to_ref().is_hostname()
+    }
 }
 
 #[cfg(test)]
@@ -108,5 +129,20 @@ mod tests {
     fn properties() {
         let domain: Domain = Domain::localhost();
         assert_eq!(domain.name(), "localhost");
+    }
+
+    #[test]
+    fn is_hostname() {
+        let test_cases: &[(&str, bool)] = &[
+            ("localhost", true),
+            ("a-b.example.com", true),
+            ("my_service", false),
+            ("_sip._tcp.example.com", false),
+        ];
+
+        for (name, expected) in test_cases {
+            let domain: Domain = Domain::try_from(*name).unwrap();
+            assert_eq!(domain.is_hostname(), *expected, "name={}", name);
+        }
     }
 }
