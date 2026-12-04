@@ -15,11 +15,11 @@ impl Authority {
     pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
         let (host, port): (&[u8], u16) = parse_port(text)?;
         match HostForm::classify(host)? {
-            HostForm::IP(ip) => Ok(ip.to_host().to_authority(port)),
+            HostForm::IP(ip) => Ok(ip.to_host().into_authority(port)),
             HostForm::Domain => {
                 let domain: Domain =
                     Domain::parse(host).map_err(|_| HostForm::domain_error(host))?;
-                Ok(domain.to_host().to_authority(port))
+                Ok(domain.into_host().into_authority(port))
             }
         }
     }
@@ -32,9 +32,9 @@ impl Authority {
         };
         match HostForm::classify(&text.as_bytes()[..host_len]) {
             Err(error) => Err(InvalidAddressError::new(text, error)),
-            Ok(HostForm::IP(ip)) => Ok(ip.to_host().to_authority(port)),
+            Ok(HostForm::IP(ip)) => Ok(ip.to_host().into_authority(port)),
             Ok(HostForm::Domain) => Domain::parse_string_prefix(text, host_len)
-                .map(|domain| domain.to_host().to_authority(port))
+                .map(|domain| domain.into_host().into_authority(port))
                 .map_err(|text| {
                     let error: ParseError = HostForm::domain_error(&text.as_bytes()[..host_len]);
                     InvalidAddressError::new(text, error)
@@ -58,7 +58,10 @@ mod tests {
     type TestCase<'a> = (&'a [u8], Result<Authority, ParseError>);
 
     fn authority(name: &str, port: u16) -> Authority {
-        Domain::try_from(name).unwrap().to_host().to_authority(port)
+        Domain::try_from(name)
+            .unwrap()
+            .into_host()
+            .into_authority(port)
     }
 
     #[test]
@@ -77,21 +80,21 @@ mod tests {
             (b"A-B.C--D.EXAMPLE:0", Ok(authority("a-b.c--d.example", 0))),
             (
                 b"127.0.0.1:80",
-                Ok(IPv4Address::LOCALHOST.to_host().to_authority(80)),
+                Ok(IPv4Address::LOCALHOST.to_host().into_authority(80)),
             ),
             (
                 b"[::1]:80",
-                Ok(IPv6Address::LOCALHOST.to_host().to_authority(80)),
+                Ok(IPv6Address::LOCALHOST.to_host().into_authority(80)),
             ),
             (
                 b"[::1%1]:80",
-                Ok(IPv6Address::LOCALHOST.to_host().to_authority(80)),
+                Ok(IPv6Address::LOCALHOST.to_host().into_authority(80)),
             ),
             (
                 b"[::FFFF]:80",
                 Ok(IPv6Address::from([0, 0, 0, 0, 0, 0, 0, 0xFFFF])
                     .to_host()
-                    .to_authority(80)),
+                    .into_authority(80)),
             ),
             (b"[::1%eth0]:80", Err(InvalidIPv6Address)),
             (b"[]:80", Err(InvalidIPv6Address)),
@@ -153,7 +156,7 @@ mod tests {
 
         let authority: Authority = Authority::try_from(text).unwrap();
         let (host, port): (Host, u16) = authority.into();
-        let domain: Domain = host.to_domain().unwrap();
+        let domain: Domain = host.into_domain().unwrap();
         let name: String = domain.into();
         assert_eq!(name, "www.example.com");
         assert_eq!(port, 443);

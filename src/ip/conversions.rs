@@ -53,7 +53,7 @@ impl TryFrom<Host> for IPAddress {
     type Error = Host;
 
     fn try_from(host: Host) -> Result<Self, Self::Error> {
-        host.to_ip()
+        host.into_ip()
     }
 }
 
@@ -135,7 +135,7 @@ mod tests {
         let expected: IPAddress = IPv4Address::LOCALHOST.to_ip();
         assert_eq!(IPAddress::try_from(host), Ok(expected));
 
-        let host: Host = Domain::localhost().to_host();
+        let host: Host = Domain::localhost().into_host();
         assert_eq!(IPAddress::try_from(host.clone()), Err(host));
 
         let host: HostRef = IPv4Address::LOCALHOST.to_host_ref();

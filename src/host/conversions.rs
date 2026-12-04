@@ -12,7 +12,7 @@ impl Host {
     }
 
     /// Converts the host to a domain.
-    pub fn to_domain(self) -> Result<Domain, Self> {
+    pub fn into_domain(self) -> Result<Domain, Self> {
         if let Self::Domain(domain) = self {
             Ok(domain)
         } else {
@@ -21,7 +21,7 @@ impl Host {
     }
 
     /// Converts the host to an IP address.
-    pub fn to_ip(self) -> Result<IPAddress, Self> {
+    pub fn into_ip(self) -> Result<IPAddress, Self> {
         if let Self::IPAddress(ip) = self {
             Ok(ip)
         } else {
@@ -30,7 +30,7 @@ impl Host {
     }
 
     /// Converts the host to an authority with the `port`.
-    pub const fn to_authority(self, port: u16) -> Authority {
+    pub const fn into_authority(self, port: u16) -> Authority {
         Authority::new(self, port)
     }
 }
@@ -43,7 +43,7 @@ impl<'a> From<HostRef<'a>> for Host {
 
 impl From<Domain> for Host {
     fn from(domain: Domain) -> Self {
-        domain.to_host()
+        domain.into_host()
     }
 }
 
@@ -77,40 +77,40 @@ mod tests {
     }
 
     #[test]
-    fn to_domain() {
-        let host: Host = Domain::localhost().to_host();
-        let result: Result<Domain, Host> = host.to_domain();
+    fn into_domain() {
+        let host: Host = Domain::localhost().into_host();
+        let result: Result<Domain, Host> = host.into_domain();
         let expected: Result<Domain, Host> = Ok(Domain::localhost());
         assert_eq!(result, expected);
 
         let host: Host = IPv4Address::LOCALHOST.to_host();
-        let result: Result<Domain, Host> = host.to_domain();
+        let result: Result<Domain, Host> = host.into_domain();
         let expected: Result<Domain, Host> = Err(IPv4Address::LOCALHOST.to_host());
         assert_eq!(result, expected);
     }
 
     #[test]
-    fn to_ip() {
+    fn into_ip() {
         let host: Host = IPv4Address::LOCALHOST.to_host();
-        let result: Result<IPAddress, Host> = host.to_ip();
+        let result: Result<IPAddress, Host> = host.into_ip();
         let expected: Result<IPAddress, Host> = Ok(IPv4Address::LOCALHOST.to_ip());
         assert_eq!(result, expected);
 
-        let host: Host = Domain::localhost().to_host();
-        let result: Result<IPAddress, Host> = host.to_ip();
-        let expected: Result<IPAddress, Host> = Err(Domain::localhost().to_host());
+        let host: Host = Domain::localhost().into_host();
+        let result: Result<IPAddress, Host> = host.into_ip();
+        let expected: Result<IPAddress, Host> = Err(Domain::localhost().into_host());
         assert_eq!(result, expected);
     }
 
     #[test]
-    fn to_authority() {
-        let host: Host = Domain::localhost().to_host();
-        let result: Authority = host.to_authority(80);
+    fn into_authority() {
+        let host: Host = Domain::localhost().into_host();
+        let result: Authority = host.into_authority(80);
         let expected: Authority = Authority::new(Host::Domain(Domain::localhost()), 80);
         assert_eq!(result, expected);
 
         let host: Host = IPv4Address::LOCALHOST.to_host();
-        let result: Authority = host.to_authority(80);
+        let result: Authority = host.into_authority(80);
         let expected: Authority =
             Authority::new(Host::IPAddress(IPAddress::V4(IPv4Address::LOCALHOST)), 80);
         assert_eq!(result, expected);

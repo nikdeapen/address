@@ -34,9 +34,9 @@ mod tests {
 
     #[test]
     fn display() {
-        let domain: Authority = Domain::localhost().to_host().to_authority(80);
-        let v4: Authority = IPv4Address::LOCALHOST.to_host().to_authority(80);
-        let v6: Authority = IPv6Address::LOCALHOST.to_host().to_authority(80);
+        let domain: Authority = Domain::localhost().into_host().into_authority(80);
+        let v4: Authority = IPv4Address::LOCALHOST.to_host().into_authority(80);
+        let v6: Authority = IPv6Address::LOCALHOST.to_host().into_authority(80);
         let test_cases: &[(&str, String, String, &str)] = &[
             (
                 "domain {}",
@@ -96,9 +96,9 @@ mod tests {
 
     #[test]
     fn debug() {
-        let domain: Authority = Domain::localhost().to_host().to_authority(80);
-        let v4: Authority = IPv4Address::LOCALHOST.to_host().to_authority(80);
-        let v6: Authority = IPv6Address::LOCALHOST.to_host().to_authority(80);
+        let domain: Authority = Domain::localhost().into_host().into_authority(80);
+        let v4: Authority = IPv4Address::LOCALHOST.to_host().into_authority(80);
+        let v6: Authority = IPv6Address::LOCALHOST.to_host().into_authority(80);
         let test_cases: &[(&str, String, String, &str)] = &[
             (
                 "domain {:?}",

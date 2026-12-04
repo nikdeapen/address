@@ -9,9 +9,9 @@ impl Endpoint {
     }
 
     /// Converts the endpoint to an authority.
-    pub fn to_authority(self) -> Authority {
+    pub fn into_authority(self) -> Authority {
         let (domain, port): (Domain, u16) = self.into();
-        Authority::new(domain.to_host(), port)
+        Authority::new(domain.into_host(), port)
     }
 }
 
@@ -25,7 +25,7 @@ impl TryFrom<Authority> for Endpoint {
     type Error = Authority;
 
     fn try_from(authority: Authority) -> Result<Self, Self::Error> {
-        authority.to_endpoint()
+        authority.into_endpoint()
     }
 }
 
@@ -50,10 +50,10 @@ mod tests {
     }
 
     #[test]
-    fn to_authority() {
+    fn into_authority() {
         let endpoint: Endpoint = Endpoint::new(Domain::localhost(), 80);
-        let result: Authority = endpoint.to_authority();
-        let expected: Authority = Authority::new(Domain::localhost().to_host(), 80);
+        let result: Authority = endpoint.into_authority();
+        let expected: Authority = Authority::new(Domain::localhost().into_host(), 80);
         assert_eq!(result, expected);
     }
 
@@ -68,10 +68,10 @@ mod tests {
     fn try_from() {
         let expected: Endpoint = Endpoint::new(Domain::localhost(), 80);
 
-        let authority: Authority = Domain::localhost().to_host().to_authority(80);
+        let authority: Authority = Domain::localhost().into_host().into_authority(80);
         assert_eq!(Endpoint::try_from(authority), Ok(expected.clone()));
 
-        let authority: Authority = IPv4Address::LOCALHOST.to_host().to_authority(80);
+        let authority: Authority = IPv4Address::LOCALHOST.to_host().into_authority(80);
         assert_eq!(Endpoint::try_from(authority.clone()), Err(authority));
 
         let authority: AuthorityRef = DomainRef::LOCALHOST.to_host_ref().to_authority_ref(80);

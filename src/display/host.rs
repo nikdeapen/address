@@ -34,7 +34,7 @@ mod tests {
 
     #[test]
     fn display() {
-        let domain: Host = Domain::localhost().to_host();
+        let domain: Host = Domain::localhost().into_host();
         let v4: Host = IPv4Address::LOCALHOST.to_host();
         let v6: Host = IPv6Address::LOCALHOST.to_host();
         let test_cases: &[(&str, String, String, &str)] = &[
@@ -90,7 +90,7 @@ mod tests {
 
     #[test]
     fn debug() {
-        let domain: Host = Domain::localhost().to_host();
+        let domain: Host = Domain::localhost().into_host();
         let v4: Host = IPv4Address::LOCALHOST.to_host();
         let v6: Host = IPv6Address::LOCALHOST.to_host();
         let test_cases: &[(&str, String, String, &str)] = &[
