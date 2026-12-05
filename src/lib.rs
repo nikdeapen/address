@@ -9,6 +9,9 @@ compile_error!("The `alloc` feature is required.");
 
 extern crate alloc;
 
+#[cfg(feature = "std")]
+extern crate std;
+
 pub use authority::*;
 pub use convert::*;
 pub use domain::*;
@@ -28,6 +31,9 @@ mod parse;
 mod socket;
 
 mod display;
+
+#[cfg(feature = "std")]
+mod resolve;
 
 #[cfg(feature = "serde")]
 mod serde;
