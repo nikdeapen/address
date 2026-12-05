@@ -1,0 +1,32 @@
+# IPv4 addresses
+"1.2.3.4"
+"255.255.255.255"
+"127.0.0.01"
+
+# IPv6 addresses
+"::"
+"::1"
+"::ffff:1.2.3.4"
+"2001:db8::8a2e:370:7334"
+"1:2:3:4:5:6:7:8"
+"ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255"
+"fe80::1%1"
+
+# Socket addresses
+"1.2.3.4:80"
+"[::1]:80"
+"[::ffff:1.2.3.4]:80"
+"[fe80::1%1]:80"
+
+# Domains
+"example.com"
+"_service._tcp"
+"0x1f"
+"xn--bcher-kva"
+"b\xc3\xbccher"
+
+# Ports
+":0"
+":080"
+":65535"
+":65536"

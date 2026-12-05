@@ -15,7 +15,20 @@ cargo test --all-features
 cargo clippy --all-targets --all-features -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
 cargo check --no-default-features --features alloc,idna,serde --target thumbv7em-none-eabihf
+cargo fmt --manifest-path fuzz/Cargo.toml -- --check
+cargo clippy --manifest-path fuzz/Cargo.toml -- -D warnings
 ```
+
+## Fuzzing
+
+The `fuzz` directory has the `cargo fuzz` targets for the `parse` fns. They need nightly Rust.
+
+```sh
+cargo +nightly fuzz list
+cargo +nightly fuzz run authority -- -dict=fuzz/address.dict
+```
+
+The dictionary gives the fuzzer the address tokens that it is unlikely to find by itself.
 
 ## Commits
 
