@@ -12,7 +12,7 @@ library conversions.
 ## Usage
 
 ```toml
-address = "0.26.0"
+address = "0.27.0"
 ```
 
 ## Features
@@ -28,7 +28,7 @@ The crate is `no_std`. The following features select what it builds on:
 - `alloc`: Builds on `alloc`, which the owned types need. It is required for now.
 
 ```toml
-address = { version = "0.26.0", default-features = false, features = ["alloc"] }
+address = { version = "0.27.0", default-features = false, features = ["alloc"] }
 ```
 
 ## Rust Version
