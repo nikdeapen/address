@@ -74,6 +74,25 @@ jobs:
           key: msrv
       - name: Check
         run: cargo check --locked --all-features
+  no_std:
+    name: No Std
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v7
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: no_std
+      - name: Check
+        run: |
+          cargo check --locked --no-default-features --features alloc --target thumbv7em-none-eabihf
+          cargo check --locked --no-default-features --features alloc,idna,serde --target thumbv7em-none-eabihf
   docs_rs:
     name: Docs.rs
     runs-on: ubuntu-latest
@@ -96,7 +115,7 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [ fmt, test, msrv ]
+    needs: [ fmt, test, msrv, no_std ]
     if: always()
     steps:
       - name: Check Results
@@ -104,3 +123,4 @@ jobs:
           test "${{ needs.fmt.result }}" = "success"
           test "${{ needs.test.result }}" = "success"
           test "${{ needs.msrv.result }}" = "success"
+          test "${{ needs.no_std.result }}" = "success"

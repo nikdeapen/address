@@ -4,9 +4,9 @@ This document lists the planned work that is not started yet.
 
 ## Project
 
-- Add support for `no_std` + `alloc`.
-    - Decide the feature layout before 1.0.
-    - Gating existing items behind a new feature after 1.0 is a breaking change.
+- Add support for building without the `alloc` feature.
+    - The owned types & the fns that return them would be gated behind `alloc`.
+    - The `Ref` types use the validation fns on `Domain`, which need a home without `alloc`.
 - Add `cargo fuzz` targets for the `parse` fns.
 - Add a CI job that tests with the minimal dependency versions.
 - Add a `cargo semver-checks` CI job after 1.0.

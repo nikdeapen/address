@@ -2,6 +2,10 @@
 #![cfg_attr(feature = "serde", doc = include_str!("serde/WIRE_CONTRACT.md"))]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![cfg_attr(docsrs, doc(auto_cfg))]
+#![cfg_attr(not(test), no_std)]
+
+#[cfg(not(feature = "alloc"))]
+compile_error!("The `alloc` feature is required.");
 
 extern crate alloc;
 
