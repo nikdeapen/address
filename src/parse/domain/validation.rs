@@ -46,32 +46,16 @@ impl Domain {
     ///     - See [RFC 2181](https://www.rfc-editor.org/rfc/rfc2181#section-11) for the underscores.
     /// - See [`Self::is_valid_name`] for how the crate diverges from those documents.
     #[must_use]
-    pub fn is_valid_label(label: &[u8]) -> bool {
-        Self::classify_label(label) == NameClass::Lowercase
+    pub fn is_valid_label<B: AsRef<[u8]>>(label: B) -> bool {
+        Self::classify_label(label.as_ref()) == NameClass::Lowercase
     }
 
     /// Checks if the domain `label` is valid, accepting uppercase letters.
     ///
     /// See [`Self::is_valid_label`] for the rules.
     #[must_use]
-    pub fn is_valid_label_ignore_case(label: &[u8]) -> bool {
-        Self::classify_label(label) != NameClass::Invalid
-    }
-
-    /// Checks if the domain `label` is valid.
-    ///
-    /// See [`Self::is_valid_label`] for the rules.
-    #[must_use]
-    pub fn is_valid_label_str(label: &str) -> bool {
-        Self::is_valid_label(label.as_bytes())
-    }
-
-    /// Checks if the domain `label` is valid, accepting uppercase letters.
-    ///
-    /// See [`Self::is_valid_label`] for the rules.
-    #[must_use]
-    pub fn is_valid_label_ignore_case_str(label: &str) -> bool {
-        Self::is_valid_label_ignore_case(label.as_bytes())
+    pub fn is_valid_label_ignore_case<B: AsRef<[u8]>>(label: B) -> bool {
+        Self::classify_label(label.as_ref()) != NameClass::Invalid
     }
 }
 
@@ -177,6 +161,7 @@ impl Domain {
     /// ```
     /// use address::Domain;
     ///
+    /// assert!(Domain::is_valid_name("www.example.com"));
     /// assert!(Domain::is_valid_name(b"www.example.com"));
     /// assert!(Domain::is_valid_name(b"my_service"));
     /// assert!(!Domain::is_valid_name(b"Example.com"));
@@ -184,32 +169,16 @@ impl Domain {
     /// assert!(!Domain::is_valid_name(b"127.0.0.1"));
     /// ```
     #[must_use]
-    pub fn is_valid_name(name: &[u8]) -> bool {
-        Self::classify_name(name) == NameClass::Lowercase
+    pub fn is_valid_name<B: AsRef<[u8]>>(name: B) -> bool {
+        Self::classify_name(name.as_ref()) == NameClass::Lowercase
     }
 
     /// Checks if the domain `name` is valid, accepting uppercase letters.
     ///
     /// See [`Self::is_valid_name`] for the rules.
     #[must_use]
-    pub fn is_valid_name_ignore_case(name: &[u8]) -> bool {
-        Self::classify_name(name) != NameClass::Invalid
-    }
-
-    /// Checks if the domain `name` is valid.
-    ///
-    /// See [`Self::is_valid_name`] for the rules.
-    #[must_use]
-    pub fn is_valid_name_str(name: &str) -> bool {
-        Self::is_valid_name(name.as_bytes())
-    }
-
-    /// Checks if the domain `name` is valid, accepting uppercase letters.
-    ///
-    /// See [`Self::is_valid_name`] for the rules.
-    #[must_use]
-    pub fn is_valid_name_ignore_case_str(name: &str) -> bool {
-        Self::is_valid_name_ignore_case(name.as_bytes())
+    pub fn is_valid_name_ignore_case<B: AsRef<[u8]>>(name: B) -> bool {
+        Self::classify_name(name.as_ref()) != NameClass::Invalid
     }
 }
 
@@ -238,12 +207,27 @@ mod tests {
         ];
 
         for (label, expected, expected_ignore_case) in test_cases {
-            let result: bool = Domain::is_valid_label_str(label);
+            let result: bool = Domain::is_valid_label(label);
             assert_eq!(result, *expected, "label={}", label);
 
-            let result: bool = Domain::is_valid_label_ignore_case_str(label);
+            let result: bool = Domain::is_valid_label_ignore_case(label);
             assert_eq!(result, *expected_ignore_case, "label={}", label);
         }
+    }
+
+    #[test]
+    fn input_types() {
+        assert!(Domain::is_valid_label("example"));
+        assert!(Domain::is_valid_label(b"example"));
+        assert!(Domain::is_valid_label_ignore_case("Example"));
+        assert!(Domain::is_valid_label_ignore_case(b"Example"));
+
+        assert!(Domain::is_valid_name("example.com"));
+        assert!(Domain::is_valid_name(b"example.com"));
+        assert!(Domain::is_valid_name(b"example.com".as_slice()));
+        assert!(Domain::is_valid_name(String::from("example.com")));
+        assert!(Domain::is_valid_name_ignore_case("Example.com"));
+        assert!(Domain::is_valid_name_ignore_case(b"Example.com"));
     }
 
     #[test]
@@ -255,7 +239,7 @@ mod tests {
 
         for (len, expected) in test_cases {
             let label: String = "a".repeat(*len);
-            let result: bool = Domain::is_valid_label_str(label.as_str());
+            let result: bool = Domain::is_valid_label(label.as_str());
             assert_eq!(result, *expected, "len={}", len);
         }
     }
@@ -280,10 +264,10 @@ mod tests {
         ];
 
         for (name, expected, expected_ignore_case) in test_cases {
-            let result: bool = Domain::is_valid_name_str(name);
+            let result: bool = Domain::is_valid_name(name);
             assert_eq!(result, *expected, "name={}", name);
 
-            let result: bool = Domain::is_valid_name_ignore_case_str(name);
+            let result: bool = Domain::is_valid_name_ignore_case(name);
             assert_eq!(result, *expected_ignore_case, "name={}", name);
         }
     }
@@ -303,7 +287,7 @@ mod tests {
         ];
 
         for (name, expected) in test_cases {
-            let result: bool = Domain::is_valid_name_str(name);
+            let result: bool = Domain::is_valid_name(name);
             assert_eq!(result, *expected, "name={}", name);
         }
     }
@@ -322,10 +306,10 @@ mod tests {
         ];
 
         for (name, expected, expected_ignore_case) in test_cases {
-            let result: bool = Domain::is_valid_name_str(name);
+            let result: bool = Domain::is_valid_name(name);
             assert_eq!(result, *expected, "name={}", name);
 
-            let result: bool = Domain::is_valid_name_ignore_case_str(name);
+            let result: bool = Domain::is_valid_name_ignore_case(name);
             assert_eq!(result, *expected_ignore_case, "name={}", name);
         }
     }
@@ -342,7 +326,7 @@ mod tests {
             let name: String = format!("{}.{}.{}.{}", label, label, label, "a".repeat(*tail_len));
             assert_eq!(name.len(), *expected_len, "tail_len={}", tail_len);
 
-            let result: bool = Domain::is_valid_name_str(name.as_str());
+            let result: bool = Domain::is_valid_name(name.as_str());
             assert_eq!(result, *expected, "tail_len={}", tail_len);
         }
     }

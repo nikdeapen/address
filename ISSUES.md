@@ -9,4 +9,3 @@ This document lists the issues with code that already exists.
     - The `From<SocketAddr>` & `From<SocketAddrV6>` impls drop the `scope_id` the same way.
 - Resolve the `xn--a.example` asymmetry between `parse`, `parse_unicode`, & `to_unicode`.
     - `parse` accepts the name, but `parse_unicode` rejects it & `to_unicode` fails on it.
-- Reduce the 8 `is_valid_*` fns to 4 by taking `impl AsRef<[u8]>`.
