@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Breaking Changes: Parsing
+
+- The `serde` impl of `IPAddress` reads a byte string as its 4 or 16 address bytes in every format,
+  never as text:
+    - A container that buffers its input, like a `flatten` or untagged one, had a binary
+      `IPAddress` read as text, so `49.58.58.49` in CBOR was read back as `1::1`.
+    - A byte string of UTF-8 text is no longer accepted as an `IPAddress`.
+
 ### Added
 
 - Added the IP address predicates that mirror the standard library:

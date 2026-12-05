@@ -24,10 +24,3 @@ This document lists the issues with code that already exists.
 
 - Document that a final label of a bare `0x` is rejected.
     - The docs of `DomainRef::is_valid_name` only mention `0x` followed by hex digits.
-
-## Serde
-
-- Fix the `IPAddress` `Deserialize` impl reading its binary form as text in a buffered container.
-    - A `flatten` or untagged container buffers the value & reports a human-readable format.
-    - The bytes of `49.58.58.49` spell `1::1`, so a CBOR round trip returns the wrong address.
-    - The other binary forms fail to read there, as the `std` types do.
