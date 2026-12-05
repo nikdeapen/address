@@ -14,6 +14,8 @@
   address to its IPv4 address.
 - Added `parse_unicode` & `to_unicode` to `Host`, `Endpoint`, & `Authority` with the `idna` feature.
   Their `Ref` types have `to_unicode`.
+- Added the `std::net::ToSocketAddrs` impls for the socket address, endpoint, & authority types with
+  the `std` feature, so they can be passed to fns like `TcpStream::connect`.
 
 ### Other Changes
 

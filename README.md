@@ -25,7 +25,8 @@ This crate has no dependencies by default. The following optional features add d
 
 The crate is `no_std`. The following features select what it builds on:
 
-- `std`: Turns on `alloc` & the `std` features of the optional dependencies. (default)
+- `std`: Turns on `alloc`, the `std::net::ToSocketAddrs` impls & the `std` features of the optional
+  dependencies. (default)
 - `alloc`: Builds on `alloc`, which the owned types need. It is required for now.
 
 ```toml

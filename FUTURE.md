@@ -11,7 +11,7 @@ This document lists the planned work that is not started yet.
 
 ## Addresses
 
-- Add DNS support via implementing `std::net::ToSocketAddrs` as well as async support.
+- Add async DNS support.
 
 ## Parse
 
