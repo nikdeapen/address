@@ -1,5 +1,5 @@
 use crate::SocketAddressV6;
-use std::net::SocketAddrV6;
+use core::net::SocketAddrV6;
 
 impl SocketAddressV6 {
     //! Standard Library Conversions

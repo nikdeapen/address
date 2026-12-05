@@ -1,5 +1,5 @@
 use crate::{Domain, DomainRef};
-use std::iter::FusedIterator;
+use core::iter::FusedIterator;
 
 impl Domain {
     //! Labels

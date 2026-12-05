@@ -1,7 +1,7 @@
 use crate::ParseError::InvalidIPv4Address;
 use crate::{IPv4Address, ParseError, impl_parse};
-use std::net::Ipv4Addr;
-use std::str::FromStr;
+use core::net::Ipv4Addr;
+use core::str::FromStr;
 
 impl IPv4Address {
     //! Parse
@@ -15,7 +15,7 @@ impl IPv4Address {
         if text.len() > MAX_STR_LEN || !text.is_ascii() {
             return Err(InvalidIPv4Address);
         }
-        let text: &str = unsafe { std::str::from_utf8_unchecked(text) };
+        let text: &str = unsafe { core::str::from_utf8_unchecked(text) };
         Ok(Ipv4Addr::from_str(text)
             .map_err(|_| InvalidIPv4Address)?
             .into())

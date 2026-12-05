@@ -11,7 +11,7 @@ impl<'a> DomainRef<'a> {
     /// - The name must already be lowercase; use [Domain] for normalization.
     pub fn parse(text: &'a [u8]) -> Result<Self, ParseError> {
         if Domain::is_valid_name(text) {
-            let name: &str = unsafe { std::str::from_utf8_unchecked(text) };
+            let name: &str = unsafe { core::str::from_utf8_unchecked(text) };
             Ok(unsafe { Self::new_unchecked(name) })
         } else {
             Err(InvalidDomain)

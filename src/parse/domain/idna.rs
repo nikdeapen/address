@@ -1,6 +1,7 @@
 use crate::ConversionError::NotUnicode;
 use crate::ParseError::InvalidDomain;
 use crate::{ConversionError, Domain, DomainRef, ParseError};
+use alloc::string::String;
 
 impl Domain {
     //! International Domain Names

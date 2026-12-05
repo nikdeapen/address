@@ -1,5 +1,5 @@
 use crate::{IPAddress, SocketAddress, SocketAddressV4, SocketAddressV6};
-use std::net::{SocketAddr, SocketAddrV4, SocketAddrV6};
+use core::net::{SocketAddr, SocketAddrV4, SocketAddrV6};
 
 impl SocketAddress {
     //! Standard Library Conversions

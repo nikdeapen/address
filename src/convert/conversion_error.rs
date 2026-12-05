@@ -1,4 +1,4 @@
-use std::fmt::{Display, Formatter};
+use core::fmt::{Display, Formatter};
 
 /// An error converting an address.
 ///
@@ -43,7 +43,7 @@ pub enum ConversionError {
 }
 
 impl Display for ConversionError {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         let s: &str = match self {
             Self::NotIPv4Address => "not an IPv4 address",
             Self::NotIPv6Address => "not an IPv6 address",
@@ -59,7 +59,7 @@ impl Display for ConversionError {
     }
 }
 
-impl std::error::Error for ConversionError {}
+impl core::error::Error for ConversionError {}
 
 #[cfg(test)]
 mod tests {

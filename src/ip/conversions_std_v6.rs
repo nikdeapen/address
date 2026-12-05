@@ -1,5 +1,5 @@
 use crate::IPv6Address;
-use std::net::Ipv6Addr;
+use core::net::Ipv6Addr;
 
 impl IPv6Address {
     //! Standard Library Conversions

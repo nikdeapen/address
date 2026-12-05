@@ -1,5 +1,6 @@
 use crate::ParseError::InvalidDomain;
 use crate::{Domain, InvalidAddressError, NameClass, ParseError, impl_parse, impl_parse_string};
+use alloc::string::String;
 
 impl Domain {
     //! Parse
@@ -13,7 +14,7 @@ impl Domain {
         match Self::classify_name(text) {
             NameClass::Invalid => Err(InvalidDomain),
             class => {
-                let name: &str = unsafe { std::str::from_utf8_unchecked(text) };
+                let name: &str = unsafe { core::str::from_utf8_unchecked(text) };
                 if class == NameClass::MixedCase {
                     Ok(unsafe { Self::new_unchecked(name.to_ascii_lowercase()) })
                 } else {

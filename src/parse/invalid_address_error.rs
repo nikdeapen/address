@@ -1,5 +1,5 @@
 use crate::ParseError;
-use std::fmt::{Debug, Display, Formatter};
+use core::fmt::{Debug, Display, Formatter};
 
 /// An error parsing an address that preserves the owned `value`.
 ///
@@ -60,12 +60,12 @@ impl<T> From<InvalidAddressError<T>> for ParseError {
 }
 
 impl<T> Display for InvalidAddressError<T> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(&self.error, f)
     }
 }
 
-impl<T: Debug> std::error::Error for InvalidAddressError<T> {}
+impl<T: Debug> core::error::Error for InvalidAddressError<T> {}
 
 #[cfg(test)]
 mod tests {
