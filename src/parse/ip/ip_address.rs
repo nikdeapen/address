@@ -1,7 +1,7 @@
 use crate::ParseError::InvalidIPAddress;
 use crate::{IPAddress, ParseError, impl_parse};
-use std::net::IpAddr;
-use std::str::FromStr;
+use core::net::IpAddr;
+use core::str::FromStr;
 
 impl IPAddress {
     //! Parse
@@ -18,7 +18,7 @@ impl IPAddress {
         if text.len() > MAX_STR_LEN || !text.is_ascii() {
             return Err(InvalidIPAddress);
         }
-        let text: &str = unsafe { std::str::from_utf8_unchecked(text) };
+        let text: &str = unsafe { core::str::from_utf8_unchecked(text) };
         Ok(IpAddr::from_str(text).map_err(|_| InvalidIPAddress)?.into())
     }
 }

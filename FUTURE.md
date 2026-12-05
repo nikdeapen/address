@@ -7,7 +7,6 @@ This document lists the planned work that is not started yet.
 - Add support for `no_std` + `alloc`.
     - Decide the feature layout before 1.0.
     - Gating existing items behind a new feature after 1.0 is a breaking change.
-    - The only std-only use found is `std::io::Write` in `display/endpoint.rs`.
 - Add `cargo fuzz` targets for the `parse` fns.
 - Add a CI job that tests with the minimal dependency versions.
 - Add a `cargo semver-checks` CI job after 1.0.

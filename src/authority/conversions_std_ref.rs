@@ -1,5 +1,5 @@
 use crate::{AuthorityRef, SocketAddress, SocketAddressV4, SocketAddressV6};
-use std::net::{SocketAddr, SocketAddrV4, SocketAddrV6};
+use core::net::{SocketAddr, SocketAddrV4, SocketAddrV6};
 
 /// The `flow_info` & `scope_id` are discarded for IPv6 socket addresses.
 impl<'a> From<SocketAddr> for AuthorityRef<'a> {

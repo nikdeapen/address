@@ -2,6 +2,7 @@ use crate::ParseError::InvalidHost;
 use crate::{
     Domain, Host, IPAddress, InvalidAddressError, ParseError, impl_parse, impl_parse_string,
 };
+use alloc::string::String;
 
 impl Host {
     //! Parse

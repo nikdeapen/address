@@ -1,5 +1,5 @@
 use crate::IPv4Address;
-use std::net::Ipv4Addr;
+use core::net::Ipv4Addr;
 
 impl IPv4Address {
     //! Standard Library Conversions

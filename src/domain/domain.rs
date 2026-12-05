@@ -1,4 +1,5 @@
 use crate::DomainRef;
+use alloc::string::String;
 
 /// A domain name.
 ///

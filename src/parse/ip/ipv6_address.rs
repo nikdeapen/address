@@ -1,7 +1,7 @@
 use crate::ParseError::InvalidIPv6Address;
 use crate::{IPv6Address, ParseError, impl_parse};
-use std::net::Ipv6Addr;
-use std::str::FromStr;
+use core::net::Ipv6Addr;
+use core::str::FromStr;
 
 impl IPv6Address {
     //! Parse
@@ -17,7 +17,7 @@ impl IPv6Address {
         if text.len() > MAX_STR_LEN || !text.is_ascii() {
             return Err(InvalidIPv6Address);
         }
-        let text: &str = unsafe { std::str::from_utf8_unchecked(text) };
+        let text: &str = unsafe { core::str::from_utf8_unchecked(text) };
         Ok(Ipv6Addr::from_str(text)
             .map_err(|_| InvalidIPv6Address)?
             .into())

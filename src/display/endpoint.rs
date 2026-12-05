@@ -1,43 +1,65 @@
 use crate::{Domain, Endpoint, EndpointRef};
-use std::fmt::{Debug, Display, Formatter};
-use std::io::Write;
+use core::fmt::{Debug, Display, Formatter, Write};
 
 impl Debug for Endpoint {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
 impl Display for Endpoint {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(&self.to_ref(), f)
     }
 }
 
 impl<'a> Debug for EndpointRef<'a> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
 impl<'a> Display for EndpointRef<'a> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         const MAX_LEN: usize = Domain::MAX_NAME_LEN + 1 + "65535".len();
         if f.width().is_none() && f.precision().is_none() {
             write!(f, "{}:{}", self.domain(), self.port())
         } else {
             let mut bytes: [u8; MAX_LEN] = [0; MAX_LEN];
-            let mut cursor: &mut [u8] = &mut bytes;
-            write!(cursor, "{}:{}", self.domain(), self.port()).map_err(|_| std::fmt::Error)?;
-            let len: usize = MAX_LEN - cursor.len();
-            f.pad(unsafe { std::str::from_utf8_unchecked(&bytes[..len]) })
+            let mut cursor: Cursor = Cursor {
+                bytes: &mut bytes,
+                len: 0,
+            };
+            write!(cursor, "{}:{}", self.domain(), self.port())?;
+            let len: usize = cursor.len;
+            f.pad(unsafe { core::str::from_utf8_unchecked(&bytes[..len]) })
         }
+    }
+}
+
+/// A [Write] target that fills a byte slice.
+struct Cursor<'a> {
+    bytes: &'a mut [u8],
+    len: usize,
+}
+
+impl<'a> Write for Cursor<'a> {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        let end: usize = self.len + s.len();
+        self.bytes
+            .get_mut(self.len..end)
+            .ok_or(core::fmt::Error)?
+            .copy_from_slice(s.as_bytes());
+        self.len = end;
+        Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::Cursor;
     use crate::{Domain, DomainRef, Endpoint, EndpointRef};
+    use core::fmt::Write;
 
     #[test]
     fn display() {
@@ -120,6 +142,21 @@ mod tests {
 
         let padded: String = format!("{}{}", " ".repeat(300 - expected.len()), expected);
         assert_eq!(format!("{:>300}", endpoint), padded);
+    }
+
+    #[test]
+    fn cursor() {
+        let mut bytes: [u8; 4] = [0; 4];
+        let mut cursor: Cursor = Cursor {
+            bytes: &mut bytes,
+            len: 0,
+        };
+        assert!(cursor.write_str("ab").is_ok());
+        assert!(cursor.write_str("cd").is_ok());
+        assert!(cursor.write_str("").is_ok());
+        assert!(cursor.write_str("e").is_err());
+        assert_eq!(cursor.len, 4);
+        assert_eq!(&bytes, b"abcd");
     }
 
     #[test]

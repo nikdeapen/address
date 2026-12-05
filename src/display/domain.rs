@@ -1,15 +1,15 @@
 use crate::{Domain, DomainRef};
-use std::borrow::Borrow;
-use std::fmt::{Debug, Display, Formatter};
+use core::borrow::Borrow;
+use core::fmt::{Debug, Display, Formatter};
 
 impl Debug for Domain {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
 impl Display for Domain {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(&self.to_ref(), f)
     }
 }
@@ -27,13 +27,13 @@ impl Borrow<str> for Domain {
 }
 
 impl<'a> Debug for DomainRef<'a> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
 impl<'a> Display for DomainRef<'a> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         f.pad(self.name())
     }
 }

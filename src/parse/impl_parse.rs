@@ -1,7 +1,7 @@
 /// Implements `FromStr` & `TryFrom<&str>` for an owned type, delegating to its byte-slice parser.
 macro_rules! impl_parse {
     ($ty:ident) => {
-        impl ::std::str::FromStr for crate::$ty {
+        impl ::core::str::FromStr for crate::$ty {
             type Err = crate::ParseError;
 
             fn from_str(text: &str) -> Result<Self, Self::Err> {
@@ -23,10 +23,10 @@ macro_rules! impl_parse {
 macro_rules! impl_parse_string {
     ($ty:ident) => {
         /// The `text` is returned unmodified in the error.
-        impl TryFrom<String> for crate::$ty {
-            type Error = crate::InvalidAddressError<String>;
+        impl TryFrom<::alloc::string::String> for crate::$ty {
+            type Error = crate::InvalidAddressError<::alloc::string::String>;
 
-            fn try_from(text: String) -> Result<Self, Self::Error> {
+            fn try_from(text: ::alloc::string::String) -> Result<Self, Self::Error> {
                 Self::parse_string(text)
             }
         }
