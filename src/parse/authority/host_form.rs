@@ -15,7 +15,6 @@ pub(crate) enum HostForm {
 impl HostForm {
     //! Classification
 
-    /// Classifies the authority `host`.
     pub(crate) fn classify(host: &[u8]) -> Result<Self, ParseError> {
         if host.starts_with(b"[") {
             Ok(Self::IP(IPv6Address::parse_bracketed(host)?.to_ip()))

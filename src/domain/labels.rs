@@ -82,8 +82,11 @@ impl<'a> FusedIterator for Labels<'a> {}
 
 #[cfg(test)]
 mod tests {
-    use crate::{Domain, DomainRef, Labels};
+    #[cfg(feature = "alloc")]
+    use crate::Domain;
+    use crate::{DomainRef, Labels};
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn labels() {
         let test_cases: &[(&str, &[&str])] = &[
@@ -102,6 +105,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn size_hint() {
         let test_cases: &[&str] = &["x", "a.b", "a.b.c", "www.example.com", "a.bb.ccc.dddd"];
@@ -133,6 +137,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn rev() {
         let test_cases: &[(&str, &[&str])] = &[
@@ -151,6 +156,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn mixed() {
         let domain: Domain = "a.b.c.d.e".parse().unwrap();

@@ -12,7 +12,6 @@ pub(in crate::serde) struct FromStrVisitor<T> {
 impl<T> FromStrVisitor<T> {
     //! Construction
 
-    /// Creates a new visitor with the `expecting` message.
     pub(in crate::serde) const fn new(expecting: &'static str) -> Self {
         Self {
             expecting,

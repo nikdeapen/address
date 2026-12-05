@@ -49,8 +49,11 @@ impl<'a> HostRef<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Domain, DomainRef, Host, HostRef, IPv4Address};
+    #[cfg(feature = "alloc")]
+    use crate::{Domain, Host};
+    use crate::{DomainRef, HostRef, IPv4Address};
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn equality() {
         let owned: Host = Domain::localhost().into();

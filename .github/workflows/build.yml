@@ -97,6 +97,18 @@ jobs:
           cargo check --locked --no-default-features --features alloc,idna,serde --target thumbv7em-none-eabihf
         env:
           RUSTFLAGS: -D warnings
+      - name: Test
+        run: |
+          cargo test --locked --no-default-features --lib
+          cargo test --locked --no-default-features --features serde --lib
+        env:
+          RUSTFLAGS: -D warnings
+      - name: Docs
+        run: |
+          cargo doc --locked --no-default-features --no-deps
+          cargo doc --locked --no-default-features --features serde --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
   fuzz:
     name: Fuzz
     runs-on: ubuntu-latest

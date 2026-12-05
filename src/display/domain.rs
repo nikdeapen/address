@@ -56,7 +56,7 @@ impl<'a> Borrow<str> for DomainRef<'a> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "alloc"))]
 mod tests {
     use crate::{Domain, DomainRef};
     use std::borrow::Borrow;

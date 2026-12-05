@@ -7,8 +7,9 @@ impl IPv4Address {
 
     /// Converts the address to an IPv4-compatible IPv6 address. `(::a.b.c.d)`
     ///
-    /// The compatible format is deprecated, prefer [`Self::to_v6_mapped`].
-    /// See [RFC 4291](https://www.rfc-editor.org/rfc/rfc4291#section-2.5.5.1).
+    /// # Notes
+    /// - The compatible format is deprecated, prefer [`Self::to_v6_mapped`].
+    ///     - See [RFC 4291](https://www.rfc-editor.org/rfc/rfc4291#section-2.5.5.1).
     pub const fn to_v6_compatible(self) -> IPv6Address {
         let (a, b, c, d) = self.bytes();
         IPv6Address::new([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, a, b, c, d])
@@ -53,7 +54,9 @@ impl TryFrom<IPAddress> for IPv4Address {
 #[cfg(test)]
 mod tests {
     use crate::ConversionError::NotIPv4Address;
-    use crate::{Host, HostRef, IPAddress, IPv4Address, IPv6Address, SocketAddressV4};
+    #[cfg(feature = "alloc")]
+    use crate::{Host, HostRef};
+    use crate::{IPAddress, IPv4Address, IPv6Address, SocketAddressV4};
 
     #[test]
     fn to_v6() {
@@ -84,6 +87,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn to_host() {
         let ip: IPv4Address = IPv4Address::LOCALHOST;

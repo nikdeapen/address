@@ -77,12 +77,17 @@ impl<'a> From<SocketAddressV6> for AuthorityRef<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ConversionError::{NotEndpoint, NotSocketAddress};
+    #[cfg(feature = "alloc")]
+    use crate::ConversionError::NotEndpoint;
+    use crate::ConversionError::NotSocketAddress;
+    #[cfg(feature = "alloc")]
     use crate::{
-        Authority, AuthorityRef, ConversionError, Domain, DomainRef, Endpoint, EndpointRef, Host,
-        HostRef, IPv4Address, IPv6Address, SocketAddress, SocketAddressV4, SocketAddressV6,
+        Authority, Domain, Endpoint, EndpointRef, Host, IPv6Address, SocketAddressV4,
+        SocketAddressV6,
     };
+    use crate::{AuthorityRef, ConversionError, DomainRef, HostRef, IPv4Address, SocketAddress};
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn to_authority() {
         let authority: AuthorityRef = AuthorityRef::new(HostRef::Domain(DomainRef::LOCALHOST), 80);
@@ -91,6 +96,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn to_endpoint() {
         let authority: AuthorityRef = AuthorityRef::new(HostRef::Domain(DomainRef::LOCALHOST), 80);
@@ -128,6 +134,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn from() {
         let expected: AuthorityRef = AuthorityRef::new(HostRef::Domain(DomainRef::LOCALHOST), 80);

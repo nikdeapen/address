@@ -16,6 +16,7 @@ cargo clippy --all-targets --all-features -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
 cargo check --no-default-features --target thumbv7em-none-eabihf
 cargo check --no-default-features --features alloc,idna,serde --target thumbv7em-none-eabihf
+cargo test --no-default-features --lib
 cargo fmt --manifest-path fuzz/Cargo.toml -- --check
 cargo clippy --manifest-path fuzz/Cargo.toml -- -D warnings
 ```
@@ -55,6 +56,7 @@ The tag denotes the part of the codebase the commit is relevant to.
 - `[authority]`: the authority types.
 - `[parse]`: the parsing & validation of every address type.
 - `[serde]`: the `serde` implementations & the wire contract.
+- `[resolve]`: the `std::net::ToSocketAddrs` implementations.
 - `[*]`: a change that spans many of the above.
 
 A change that spans two of the above can use both tags, like `[ip][socket]`.

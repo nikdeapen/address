@@ -62,9 +62,11 @@ impl<'a> Write for Cursor<'a> {
 #[cfg(test)]
 mod tests {
     use super::Cursor;
+    #[cfg(feature = "alloc")]
     use crate::{Domain, DomainRef, Endpoint, EndpointRef};
     use core::fmt::Write;
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn display() {
         let owned: Endpoint = Endpoint::new(Domain::example(), 443);
@@ -132,6 +134,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn display_max_len() {
         let label: String = "a".repeat(Domain::MAX_LABEL_LEN);
@@ -163,6 +166,7 @@ mod tests {
         assert_eq!(&bytes, b"abcd");
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn debug() {
         let owned: Endpoint = Endpoint::new(Domain::example(), 443);

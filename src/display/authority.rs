@@ -32,7 +32,7 @@ impl<'a> Display for AuthorityRef<'a> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "alloc"))]
 mod tests {
     use crate::{Authority, Domain, IPv4Address, IPv6Address};
 

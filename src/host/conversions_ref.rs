@@ -76,12 +76,14 @@ impl<'a, A: Into<IPAddress>> From<A> for HostRef<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ConversionError::{NotDomain, NotIPAddress};
-    use crate::{
-        Authority, AuthorityRef, ConversionError, Domain, DomainRef, Host, HostRef, IPAddress,
-        IPv4Address,
-    };
+    #[cfg(feature = "alloc")]
+    use crate::ConversionError::NotDomain;
+    use crate::ConversionError::NotIPAddress;
+    #[cfg(feature = "alloc")]
+    use crate::{Authority, AuthorityRef, Domain, Host};
+    use crate::{ConversionError, DomainRef, HostRef, IPAddress, IPv4Address};
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn to_host() {
         let host: HostRef = HostRef::Domain(DomainRef::LOCALHOST);
@@ -95,6 +97,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn to_domain() {
         let host: HostRef = DomainRef::LOCALHOST.to_host_ref();
@@ -129,6 +132,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn to_authority() {
         let host: HostRef = DomainRef::LOCALHOST.to_host_ref();
@@ -154,6 +158,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn from() {
         let expected: HostRef = HostRef::Domain(DomainRef::LOCALHOST);

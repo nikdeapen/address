@@ -69,10 +69,15 @@ impl<'a> TryFrom<AuthorityRef<'a>> for SocketAddress {
 
 #[cfg(test)]
 mod tests {
-    use crate::ConversionError::{NotSocketAddress, NotSocketAddressV4, NotSocketAddressV6};
+    #[cfg(feature = "alloc")]
+    use crate::ConversionError::NotSocketAddress;
+    use crate::ConversionError::{NotSocketAddressV4, NotSocketAddressV6};
+    #[cfg(feature = "alloc")]
     use crate::{
-        Authority, AuthorityRef, ConversionError, Domain, DomainRef, Host, HostRef, IPAddress,
-        IPv4Address, IPv6Address, InvalidConversionError, SocketAddress, SocketAddressV4,
+        Authority, AuthorityRef, Domain, DomainRef, Host, HostRef, InvalidConversionError,
+    };
+    use crate::{
+        ConversionError, IPAddress, IPv4Address, IPv6Address, SocketAddress, SocketAddressV4,
         SocketAddressV6,
     };
 
@@ -104,6 +109,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn to_authority() {
         let socket: SocketAddress = SocketAddress::new(IPAddress::V4(IPv4Address::LOCALHOST), 80);
@@ -131,6 +137,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn try_from() {
         let expected: SocketAddress = IPv4Address::LOCALHOST.to_ip().to_socket(80);

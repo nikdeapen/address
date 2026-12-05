@@ -23,7 +23,6 @@ impl IPv6Address {
             .into())
     }
 
-    /// Parses an [IPv6Address] from the bracketed `text`.
     pub(crate) fn parse_bracketed(text: &[u8]) -> Result<Self, ParseError> {
         let text: &[u8] = text
             .strip_prefix(b"[")

@@ -17,7 +17,6 @@ impl Endpoint {
         Ok(domain.into_endpoint(port))
     }
 
-    /// Parses an [Endpoint] from the `text`.
     fn parse_string(text: String) -> Result<Self, InvalidAddressError<String>> {
         match parse_port(text.as_bytes()) {
             Ok((domain, port)) => {

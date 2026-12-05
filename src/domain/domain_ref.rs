@@ -116,7 +116,9 @@ impl<'a> DomainRef<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Domain, DomainRef};
+    #[cfg(feature = "alloc")]
+    use crate::Domain;
+    use crate::DomainRef;
 
     #[test]
     fn specials() {
@@ -161,6 +163,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn equality() {
         let owned: Domain = Domain::localhost();
