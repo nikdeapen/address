@@ -9,6 +9,8 @@ impl Domain {
     /// # Notes
     /// - Unicode labels become A-labels: `Bücher.example` parses as `xn--bcher-kva.example`.
     /// - The name is normalized to lowercase.
+    /// - An `xn--` label must be valid punycode. (`xn--a.example` is invalid)
+    ///     - [`Self::parse`] accepts such a name, since it does not decode the label.
     ///
     /// # Examples
     /// ```
@@ -25,7 +27,9 @@ impl Domain {
 
     /// Converts the domain name to its Unicode representation.
     ///
-    /// Returns an error if a label contains invalid punycode. (example: `xn--a.example`)
+    /// # Notes
+    /// - An `xn--` label with invalid punycode is an error. (`xn--a.example`)
+    ///     - [`Self::parse`] accepts such a name, since it does not decode the label.
     pub fn to_unicode(&self) -> Result<String, ParseError> {
         self.to_ref().to_unicode()
     }
@@ -36,7 +40,9 @@ impl<'a> DomainRef<'a> {
 
     /// Converts the domain name to its Unicode representation.
     ///
-    /// Returns an error if a label contains invalid punycode. (example: `xn--a.example`)
+    /// # Notes
+    /// - An `xn--` label with invalid punycode is an error. (`xn--a.example`)
+    ///     - [`Self::parse`] accepts such a name, since it does not decode the label.
     pub fn to_unicode(self) -> Result<String, ParseError> {
         let (name, result) = idna::domain_to_unicode(self.name());
         result.map_err(|_| InvalidDomain)?;
