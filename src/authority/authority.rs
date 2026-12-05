@@ -53,7 +53,7 @@ impl Authority {
     //! Properties
 
     /// Gets the host reference.
-    pub fn host(&self) -> HostRef<'_> {
+    pub const fn host(&self) -> HostRef<'_> {
         self.host.to_ref()
     }
 

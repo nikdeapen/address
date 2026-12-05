@@ -29,6 +29,16 @@ impl IPv6Address {
         }
     }
 
+    /// Converts an IPv4-mapped `(::ffff:a.b.c.d)` address to its IPv4 address.
+    ///
+    /// Any other address is returned as an IPv6 address.
+    pub const fn to_canonical(self) -> IPAddress {
+        match self.to_v4_mapped() {
+            Ok(ip) => ip.to_ip(),
+            Err(_) => self.to_ip(),
+        }
+    }
+
     /// Converts the address to an IP address.
     pub const fn to_ip(self) -> IPAddress {
         IPAddress::V6(self)
@@ -126,6 +136,24 @@ mod tests {
         assert_eq!(ip.to_v6_mapped().to_v4_mapped(), Ok(ip));
         assert_eq!(ip.to_v6_compatible().to_v4_mapped(), Err(NotIPv4Address));
         assert_eq!(ip.to_v6_mapped().to_v4_compatible(), Err(NotIPv4Address));
+    }
+
+    #[test]
+    fn to_canonical() {
+        let mapped: IPv6Address = IPv4Address::LOCALHOST.to_v6_mapped();
+        let compatible: IPv6Address = IPv4Address::LOCALHOST.to_v6_compatible();
+        let test_cases: &[(IPv6Address, IPAddress)] = &[
+            (mapped, IPv4Address::LOCALHOST.to_ip()),
+            (compatible, compatible.to_ip()),
+            (IPv6Address::LOCALHOST, IPv6Address::LOCALHOST.to_ip()),
+            (IPv6Address::UNSPECIFIED, IPv6Address::UNSPECIFIED.to_ip()),
+        ];
+
+        for (ip, expected) in test_cases {
+            let result: IPAddress = ip.to_canonical();
+            assert_eq!(result, *expected, "ip={}", ip);
+            assert_eq!(result.to_std(), ip.to_std().to_canonical(), "ip={}", ip);
+        }
     }
 
     #[test]

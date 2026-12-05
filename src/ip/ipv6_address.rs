@@ -121,9 +121,44 @@ impl IPv6Address {
     }
 }
 
+impl IPv6Address {
+    //! Predicates
+
+    /// Checks if the address is the unspecified address. `(::)`
+    #[must_use]
+    pub const fn is_unspecified(self) -> bool {
+        u128::from_be_bytes(self.address) == 0
+    }
+
+    /// Checks if the address is the loopback address. `(::1)`
+    #[must_use]
+    pub const fn is_loopback(self) -> bool {
+        u128::from_be_bytes(self.address) == 1
+    }
+
+    /// Checks if the address is a unique local address. `(fc00::/7)`
+    #[must_use]
+    pub const fn is_unique_local(self) -> bool {
+        matches!(self.address, [0xFC..=0xFD, ..])
+    }
+
+    /// Checks if the address is a unicast link-local address. `(fe80::/10)`
+    #[must_use]
+    pub const fn is_unicast_link_local(self) -> bool {
+        matches!(self.address, [0xFE, 0x80..=0xBF, ..])
+    }
+
+    /// Checks if the address is a multicast address. `(ff00::/8)`
+    #[must_use]
+    pub const fn is_multicast(self) -> bool {
+        matches!(self.address, [0xFF, ..])
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::IPv6Address;
+    use std::net::Ipv6Addr;
 
     #[test]
     fn default() {
@@ -198,5 +233,45 @@ mod tests {
         let ip: IPv6Address = IPv6Address::new(address);
         assert_eq!(ip.address(), address);
         assert_eq!(ip.segments(), segments);
+    }
+
+    #[test]
+    fn predicates() {
+        let test_cases: &[[u16; 8]] = &[
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 1],
+            [0, 0, 0, 0, 0, 0, 0, 2],
+            [1, 0, 0, 0, 0, 0, 0, 0],
+            [1, 0, 0, 0, 0, 0, 0, 1],
+            [0, 0, 0, 0, 0, 0xFFFF, 0x7F00, 1],
+            [0x2001, 0xDB8, 0, 0, 0, 0, 0, 1],
+            [0xFBFF, 0xFFFF, 0, 0, 0, 0, 0, 1],
+            [0xFC00, 0, 0, 0, 0, 0, 0, 0],
+            [0xFDFF, 0xFFFF, 0, 0, 0, 0, 0, 1],
+            [0xFE00, 0, 0, 0, 0, 0, 0, 0],
+            [0xFE7F, 0xFFFF, 0, 0, 0, 0, 0, 1],
+            [0xFE80, 0, 0, 0, 0, 0, 0, 0],
+            [0xFEBF, 0xFFFF, 0, 0, 0, 0, 0, 1],
+            [0xFEC0, 0, 0, 0, 0, 0, 0, 0],
+            [0xFEFF, 0xFFFF, 0, 0, 0, 0, 0, 1],
+            [0xFF00, 0, 0, 0, 0, 0, 0, 0],
+            [0xFF02, 0, 0, 0, 0, 0, 0, 1],
+            [0xFFFF; 8],
+        ];
+
+        for segments in test_cases {
+            let ip: IPv6Address = IPv6Address::from_segments(*segments);
+            let std: Ipv6Addr = ip.to_std();
+            assert_eq!(ip.is_unspecified(), std.is_unspecified(), "ip={}", ip);
+            assert_eq!(ip.is_loopback(), std.is_loopback(), "ip={}", ip);
+            assert_eq!(ip.is_unique_local(), std.is_unique_local(), "ip={}", ip);
+            assert_eq!(
+                ip.is_unicast_link_local(),
+                std.is_unicast_link_local(),
+                "ip={}",
+                ip
+            );
+            assert_eq!(ip.is_multicast(), std.is_multicast(), "ip={}", ip);
+        }
     }
 }

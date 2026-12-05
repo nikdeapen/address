@@ -8,7 +8,7 @@ impl Authority {
     //! Conversions
 
     /// Converts the authority to an authority reference.
-    pub fn to_ref(&self) -> AuthorityRef<'_> {
+    pub const fn to_ref(&self) -> AuthorityRef<'_> {
         AuthorityRef::new(self.host(), self.port())
     }
 

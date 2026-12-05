@@ -4,7 +4,7 @@ impl Domain {
     //! Conversions
 
     /// Converts the domain to a domain reference.
-    pub fn to_ref(&self) -> DomainRef<'_> {
+    pub const fn to_ref(&self) -> DomainRef<'_> {
         unsafe { DomainRef::new_unchecked(self.name()) }
     }
 

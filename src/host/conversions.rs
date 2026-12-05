@@ -5,7 +5,7 @@ impl Host {
     //! Conversions
 
     /// Converts the host to a host reference.
-    pub fn to_ref(&self) -> HostRef<'_> {
+    pub const fn to_ref(&self) -> HostRef<'_> {
         match self {
             Self::Domain(domain) => HostRef::Domain(domain.to_ref()),
             Self::IPAddress(ip) => HostRef::IPAddress(*ip),

@@ -90,7 +90,7 @@ impl Domain {
     /// assert!(!domain.is_hostname());
     /// ```
     #[must_use]
-    pub fn is_hostname(&self) -> bool {
+    pub const fn is_hostname(&self) -> bool {
         self.to_ref().is_hostname()
     }
 }
