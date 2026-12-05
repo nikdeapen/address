@@ -19,7 +19,8 @@ address = "0.27.0"
 
 This crate has no dependencies by default. The following optional features add dependencies:
 
-- `idna`: Adds `Domain::parse_unicode` & `to_unicode` for international domain names.
+- `idna`: Adds `parse_unicode` & `to_unicode` to the domain, endpoint, host & authority types for
+  international domain names.
 - `serde`: Adds the `Serialize` & `Deserialize` implementations for all address types.
 
 The crate is `no_std`. The following features select what it builds on:
