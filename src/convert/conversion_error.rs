@@ -37,6 +37,9 @@ pub enum ConversionError {
 
     /// The authority is not a socket address. (the host is not an IP address)
     NotSocketAddress,
+
+    /// The domain has no Unicode form. (an `xn--` label is invalid)
+    NotUnicode,
 }
 
 impl Display for ConversionError {
@@ -50,6 +53,7 @@ impl Display for ConversionError {
             Self::NotIPAddress => "not an IP address",
             Self::NotEndpoint => "not an endpoint",
             Self::NotSocketAddress => "not a socket address",
+            Self::NotUnicode => "not a Unicode domain",
         };
         f.pad(s)
     }
@@ -61,7 +65,7 @@ impl std::error::Error for ConversionError {}
 mod tests {
     use crate::ConversionError::{
         NotDomain, NotEndpoint, NotIPAddress, NotIPv4Address, NotIPv6Address, NotSocketAddress,
-        NotSocketAddressV4, NotSocketAddressV6,
+        NotSocketAddressV4, NotSocketAddressV6, NotUnicode,
     };
     use crate::{AuthorityRef, ConversionError, SocketAddress};
 
@@ -76,6 +80,7 @@ mod tests {
             (NotIPAddress, "not an IP address"),
             (NotEndpoint, "not an endpoint"),
             (NotSocketAddress, "not a socket address"),
+            (NotUnicode, "not a Unicode domain"),
         ];
 
         for (error, expected) in test_cases {
