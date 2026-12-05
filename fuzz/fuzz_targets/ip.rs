@@ -3,7 +3,7 @@
 use address::ParseError::{InvalidIPAddress, InvalidIPv4Address, InvalidIPv6Address};
 use address::{IPAddress, IPv4Address, IPv6Address, ParseError};
 use libfuzzer_sys::fuzz_target;
-use std::net::{Ipv4Addr, Ipv6Addr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::str::FromStr;
 
 fuzz_target!(|data: &[u8]| {
@@ -23,8 +23,45 @@ fuzz_target!(|data: &[u8]| {
     if let Ok(ip) = ip {
         let text: String = ip.to_string();
         assert_eq!(IPAddress::parse(text.as_bytes()), Ok(ip));
+        check_std(ip);
     }
 });
+
+/// Checks that the predicates & the canonical form of the `ip` match the standard library.
+fn check_std(ip: IPAddress) {
+    let std: IpAddr = ip.to_std();
+    assert_eq!(ip.is_unspecified(), std.is_unspecified());
+    assert_eq!(ip.is_loopback(), std.is_loopback());
+    assert_eq!(ip.is_multicast(), std.is_multicast());
+    assert_eq!(ip.to_canonical().to_std(), std.to_canonical());
+    match ip {
+        IPAddress::V4(ip) => check_std_v4(ip),
+        IPAddress::V6(ip) => check_std_v6(ip),
+    }
+}
+
+/// Checks that the predicates of the IPv4 `ip` match the standard library.
+fn check_std_v4(ip: IPv4Address) {
+    let std: Ipv4Addr = ip.to_std();
+    assert_eq!(ip.is_unspecified(), std.is_unspecified());
+    assert_eq!(ip.is_loopback(), std.is_loopback());
+    assert_eq!(ip.is_private(), std.is_private());
+    assert_eq!(ip.is_link_local(), std.is_link_local());
+    assert_eq!(ip.is_multicast(), std.is_multicast());
+    assert_eq!(ip.is_broadcast(), std.is_broadcast());
+    assert_eq!(ip.is_documentation(), std.is_documentation());
+}
+
+/// Checks that the predicates & the canonical form of the IPv6 `ip` match the standard library.
+fn check_std_v6(ip: IPv6Address) {
+    let std: Ipv6Addr = ip.to_std();
+    assert_eq!(ip.is_unspecified(), std.is_unspecified());
+    assert_eq!(ip.is_loopback(), std.is_loopback());
+    assert_eq!(ip.is_unique_local(), std.is_unique_local());
+    assert_eq!(ip.is_unicast_link_local(), std.is_unicast_link_local());
+    assert_eq!(ip.is_multicast(), std.is_multicast());
+    assert_eq!(ip.to_canonical().to_std(), std.to_canonical());
+}
 
 /// Parses the `data` with the standard library.
 fn std_parse<T: FromStr>(data: &[u8]) -> Option<T> {

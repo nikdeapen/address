@@ -37,8 +37,11 @@ impl<'a> DomainRef<'a> {
     ///
     /// # Safety
     /// The `name` must be valid and lowercase. See [`Domain::is_valid_name`].
-    pub unsafe fn new_unchecked(name: &'a str) -> Self {
-        debug_assert!(Domain::is_valid_name(name));
+    pub const unsafe fn new_unchecked(name: &'a str) -> Self {
+        debug_assert!(matches!(
+            Domain::classify_name(name.as_bytes()),
+            NameClass::Lowercase
+        ));
 
         Self { name }
     }
@@ -120,8 +123,8 @@ mod tests {
 
     #[test]
     fn construction() {
-        let domain: DomainRef = unsafe { DomainRef::new_unchecked("localhost") };
-        assert_eq!(domain.name, "localhost");
+        const DOMAIN: DomainRef = unsafe { DomainRef::new_unchecked("localhost") };
+        assert_eq!(DOMAIN.name, "localhost");
     }
 
     #[test]

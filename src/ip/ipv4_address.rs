@@ -96,9 +96,67 @@ impl IPv4Address {
     }
 }
 
+impl IPv4Address {
+    //! Predicates
+
+    /// Checks if the address is the unspecified address. `(0.0.0.0)`
+    #[must_use]
+    pub const fn is_unspecified(self) -> bool {
+        matches!(self.address, [0, 0, 0, 0])
+    }
+
+    /// Checks if the address is a loopback address. `(127.0.0.0/8)`
+    #[must_use]
+    pub const fn is_loopback(self) -> bool {
+        matches!(self.address, [127, ..])
+    }
+
+    /// Checks if the address is a private address.
+    ///
+    /// # Notes
+    /// - The private ranges are `10.0.0.0/8`, `172.16.0.0/12` & `192.168.0.0/16`.
+    ///     - See [RFC 1918](https://www.rfc-editor.org/rfc/rfc1918#section-3).
+    #[must_use]
+    pub const fn is_private(self) -> bool {
+        matches!(self.address, [10, ..] | [172, 16..=31, ..] | [192, 168, ..])
+    }
+
+    /// Checks if the address is a link-local address. `(169.254.0.0/16)`
+    #[must_use]
+    pub const fn is_link_local(self) -> bool {
+        matches!(self.address, [169, 254, ..])
+    }
+
+    /// Checks if the address is a multicast address. `(224.0.0.0/4)`
+    #[must_use]
+    pub const fn is_multicast(self) -> bool {
+        matches!(self.address, [224..=239, ..])
+    }
+
+    /// Checks if the address is the broadcast address. `(255.255.255.255)`
+    #[must_use]
+    pub const fn is_broadcast(self) -> bool {
+        matches!(self.address, [255, 255, 255, 255])
+    }
+
+    /// Checks if the address is a documentation address.
+    ///
+    /// # Notes
+    /// - The documentation ranges are `192.0.2.0/24`, `198.51.100.0/24` & `203.0.113.0/24`.
+    ///     - See [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737#section-3).
+    #[must_use]
+    pub const fn is_documentation(self) -> bool {
+        matches!(
+            self.address,
+            [192, 0, 2, _] | [198, 51, 100, _] | [203, 0, 113, _]
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::IPv4Address;
+    use std::net::Ipv4Addr;
 
     #[test]
     fn default() {
@@ -149,5 +207,63 @@ mod tests {
         let ip: IPv4Address = IPv4Address::LOCALHOST;
         assert_eq!(ip.address(), [127, 0, 0, 1]);
         assert_eq!(ip.bytes(), (127, 0, 0, 1));
+    }
+
+    #[test]
+    fn predicates() {
+        let test_cases: &[[u8; 4]] = &[
+            [0, 0, 0, 0],
+            [0, 0, 0, 1],
+            [8, 8, 8, 8],
+            [9, 255, 255, 255],
+            [10, 0, 0, 0],
+            [10, 255, 255, 255],
+            [11, 0, 0, 0],
+            [126, 255, 255, 255],
+            [127, 0, 0, 0],
+            [127, 0, 0, 1],
+            [127, 255, 255, 255],
+            [128, 0, 0, 0],
+            [169, 253, 255, 255],
+            [169, 254, 0, 0],
+            [169, 254, 255, 255],
+            [169, 255, 0, 0],
+            [172, 15, 255, 255],
+            [172, 16, 0, 0],
+            [172, 31, 255, 255],
+            [172, 32, 0, 0],
+            [192, 0, 1, 255],
+            [192, 0, 2, 0],
+            [192, 0, 2, 255],
+            [192, 0, 3, 0],
+            [192, 167, 255, 255],
+            [192, 168, 0, 0],
+            [192, 168, 255, 255],
+            [192, 169, 0, 0],
+            [198, 51, 99, 255],
+            [198, 51, 100, 0],
+            [198, 51, 101, 0],
+            [203, 0, 112, 255],
+            [203, 0, 113, 255],
+            [203, 0, 114, 0],
+            [223, 255, 255, 255],
+            [224, 0, 0, 0],
+            [239, 255, 255, 255],
+            [240, 0, 0, 0],
+            [255, 255, 255, 254],
+            [255, 255, 255, 255],
+        ];
+
+        for address in test_cases {
+            let ip: IPv4Address = IPv4Address::new(*address);
+            let std: Ipv4Addr = ip.to_std();
+            assert_eq!(ip.is_unspecified(), std.is_unspecified(), "ip={}", ip);
+            assert_eq!(ip.is_loopback(), std.is_loopback(), "ip={}", ip);
+            assert_eq!(ip.is_private(), std.is_private(), "ip={}", ip);
+            assert_eq!(ip.is_link_local(), std.is_link_local(), "ip={}", ip);
+            assert_eq!(ip.is_multicast(), std.is_multicast(), "ip={}", ip);
+            assert_eq!(ip.is_broadcast(), std.is_broadcast(), "ip={}", ip);
+            assert_eq!(ip.is_documentation(), std.is_documentation(), "ip={}", ip);
+        }
     }
 }

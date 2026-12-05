@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Added the IP address predicates that mirror the standard library:
+    - `IPAddress`: `is_unspecified`, `is_loopback`, & `is_multicast`.
+    - `IPv4Address`: `is_unspecified`, `is_loopback`, `is_private`, `is_link_local`, `is_multicast`,
+      `is_broadcast`, & `is_documentation`.
+    - `IPv6Address`: `is_unspecified`, `is_loopback`, `is_unique_local`, `is_unicast_link_local`, &
+      `is_multicast`.
+- Added `IPAddress::to_canonical` & `IPv6Address::to_canonical` to convert an IPv4-mapped IPv6
+  address to its IPv4 address.
+
+### Other Changes
+
+- Made `DomainRef::new_unchecked`, the `to_ref` fns, `Endpoint::domain`, `Authority::host`, &
+  `Domain::is_hostname` `const`.
+
 ## 0.27.0
 
 ### Breaking Changes: Parsing

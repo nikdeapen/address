@@ -6,7 +6,7 @@ impl Endpoint {
     //! Conversions
 
     /// Converts the endpoint to an endpoint reference.
-    pub fn to_ref(&self) -> EndpointRef<'_> {
+    pub const fn to_ref(&self) -> EndpointRef<'_> {
         EndpointRef::new(self.domain(), self.port())
     }
 

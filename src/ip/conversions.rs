@@ -25,6 +25,25 @@ impl IPAddress {
         }
     }
 
+    /// Converts an IPv4-mapped `(::ffff:a.b.c.d)` IPv6 address to its IPv4 address.
+    ///
+    /// Any other address is returned unchanged.
+    ///
+    /// # Examples
+    /// ```
+    /// use address::IPAddress;
+    ///
+    /// let ip: IPAddress = "::ffff:127.0.0.1".parse().unwrap();
+    /// assert!(!ip.is_loopback());
+    /// assert!(ip.to_canonical().is_loopback());
+    /// ```
+    pub const fn to_canonical(self) -> Self {
+        match self {
+            Self::V4(_) => self,
+            Self::V6(ip) => ip.to_canonical(),
+        }
+    }
+
     /// Converts the address to a socket address with the `port`.
     pub const fn to_socket(self, port: u16) -> SocketAddress {
         SocketAddress::new(self, port)
@@ -101,6 +120,30 @@ mod tests {
         let result: Result<IPv6Address, ConversionError> = ip.to_v6();
         let expected: Result<IPv6Address, ConversionError> = Ok(IPv6Address::LOCALHOST);
         assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn to_canonical() {
+        let mapped: IPv6Address = IPv4Address::LOCALHOST.to_v6_mapped();
+        let compatible: IPv6Address = IPv4Address::LOCALHOST.to_v6_compatible();
+        let test_cases: &[(IPAddress, IPAddress)] = &[
+            (
+                IPv4Address::LOCALHOST.to_ip(),
+                IPv4Address::LOCALHOST.to_ip(),
+            ),
+            (
+                IPv6Address::LOCALHOST.to_ip(),
+                IPv6Address::LOCALHOST.to_ip(),
+            ),
+            (mapped.to_ip(), IPv4Address::LOCALHOST.to_ip()),
+            (compatible.to_ip(), compatible.to_ip()),
+        ];
+
+        for (ip, expected) in test_cases {
+            let result: IPAddress = ip.to_canonical();
+            assert_eq!(result, *expected, "ip={}", ip);
+            assert_eq!(result.to_std(), ip.to_std().to_canonical(), "ip={}", ip);
+        }
     }
 
     #[test]

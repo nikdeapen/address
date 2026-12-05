@@ -52,7 +52,7 @@ impl Endpoint {
     //! Properties
 
     /// Gets the domain reference.
-    pub fn domain(&self) -> DomainRef<'_> {
+    pub const fn domain(&self) -> DomainRef<'_> {
         self.domain.to_ref()
     }
 
