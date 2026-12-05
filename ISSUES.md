@@ -4,8 +4,5 @@ This document lists the issues with code that already exists.
 
 ## Parse
 
-- Decide if an IPv6 zone is rejected or kept rather than dropped.
-    - `[fe80::1%2]:80` & `[fe80::1%3]:80` parse as equal socket addresses.
-    - The `From<SocketAddr>` & `From<SocketAddrV6>` impls drop the `scope_id` the same way.
 - Resolve the `xn--a.example` asymmetry between `parse`, `parse_unicode`, & `to_unicode`.
     - `parse` accepts the name, but `parse_unicode` rejects it & `to_unicode` fails on it.

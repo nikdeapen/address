@@ -12,8 +12,7 @@ was written with.
   domain names must already be lowercase, & the text cannot contain escape sequences. Escaped text
   fails with `invalid type: string ..., expected a borrowed ... string`; use the owned type for it.
 - A byte string that is valid UTF-8 is accepted as a string.
-- A numeric IPv6 zone in bracketed socket & authority text is accepted & dropped: `"[fe80::1%1]:80"`
-  reads as `[fe80::1]:80`.
+- An IPv6 zone is not accepted: `"[fe80::1%1]:80"` fails to read.
 
 ## Binary Formats
 
@@ -39,7 +38,6 @@ was written with.
 
 - Human-readable: `IPAddress`, `IPv4Address`, `IPv6Address`, `SocketAddress`, `SocketAddressV4`, &
   `SocketAddressV6` match their `std::net` counterparts, since both sides write `Display`.
-- Exception: `SocketAddrV6` writes a non-zero scope id, `"[fe80::1%7]:80"`. The crate reads it &
-  drops the zone but never writes one, so the scope id does not survive a round trip. Flow info is
-  never represented.
+- Exception: `SocketAddrV6` writes a non-zero scope id, `"[fe80::1%7]:80"`. The crate has no zone,
+  so it fails to read that text & never writes one. Flow info is never represented.
 - Binary: see the table above.

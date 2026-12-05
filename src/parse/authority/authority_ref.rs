@@ -8,7 +8,7 @@ impl<'a> AuthorityRef<'a> {
     /// # Notes
     /// - An IPv6 host must be bracketed: `[::1]:80`.
     /// - A domain must already be lowercase; use [Authority](crate::Authority) for normalization.
-    /// - A numeric IPv6 zone is accepted & ignored: `[fe80::1%1]:80` parses as `[fe80::1]:80`.
+    /// - An IPv6 zone is not accepted. (`[fe80::1%1]:80` is invalid)
     pub fn parse(text: &'a [u8]) -> Result<Self, ParseError> {
         let (host, port): (&[u8], u16) = parse_port(text)?;
         match HostForm::classify(host)? {
@@ -62,15 +62,12 @@ mod tests {
                 Ok(IPv6Address::LOCALHOST.to_host_ref().to_authority_ref(80)),
             ),
             (
-                b"[::1%1]:80",
-                Ok(IPv6Address::LOCALHOST.to_host_ref().to_authority_ref(80)),
-            ),
-            (
                 b"[::FFFF]:80",
                 Ok(IPv6Address::from([0, 0, 0, 0, 0, 0, 0, 0xFFFF])
                     .to_host_ref()
                     .to_authority_ref(80)),
             ),
+            (b"[::1%1]:80", Err(InvalidIPv6Address)),
             (b"[::1%eth0]:80", Err(InvalidIPv6Address)),
             (b"[]:80", Err(InvalidIPv6Address)),
             (b"::1:80", Err(InvalidAuthority)),

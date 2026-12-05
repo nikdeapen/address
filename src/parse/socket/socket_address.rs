@@ -10,7 +10,7 @@ impl SocketAddress {
     ///
     /// # Notes
     /// - An IPv6 address must be bracketed: `[::1]:80`.
-    /// - A numeric IPv6 zone is accepted & ignored: `[fe80::1%1]:80` parses as `[fe80::1]:80`.
+    /// - An IPv6 zone is not accepted. (`[fe80::1%1]:80` is invalid)
     /// - The error is the one the IPv4 or the IPv6 socket address parser returns.
     ///     - A bracketed address or one with a colon: [SocketAddressV6](crate::SocketAddressV6)
     ///     - Any other address: [SocketAddressV4](crate::SocketAddressV4)
@@ -65,12 +65,10 @@ mod tests {
                 b"[::1]:80",
                 Ok(IPv6Address::LOCALHOST.to_ip().to_socket(80)),
             ),
-            (
-                b"[::1%1]:80",
-                Ok(IPv6Address::LOCALHOST.to_ip().to_socket(80)),
-            ),
             (b"[]:80", Err(InvalidIPv6Address)),
             (b"[xx]:80", Err(InvalidIPv6Address)),
+            (b"[::1%1]:80", Err(InvalidIPv6Address)),
+            (b"[::1%0]:80", Err(InvalidIPv6Address)),
             (b"[::1%]:80", Err(InvalidIPv6Address)),
             (b"[::1%eth0]:80", Err(InvalidIPv6Address)),
             (b"[::1%4294967296]:80", Err(InvalidIPv6Address)),
