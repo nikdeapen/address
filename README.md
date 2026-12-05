@@ -22,6 +22,15 @@ This crate has no dependencies by default. The following optional features add d
 - `idna`: Adds `Domain::parse_unicode` & `to_unicode` for international domain names.
 - `serde`: Adds the `Serialize` & `Deserialize` implementations for all address types.
 
+The crate is `no_std`. The following features select what it builds on:
+
+- `std`: Turns on `alloc` & the `std` features of the optional dependencies. (default)
+- `alloc`: Builds on `alloc`, which the owned types need. It is required for now.
+
+```toml
+address = { version = "0.24.0", default-features = false, features = ["alloc"] }
+```
+
 ## Address Types
 
 There are 6 core address types:

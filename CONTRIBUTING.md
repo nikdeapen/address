@@ -14,6 +14,7 @@ cargo fmt --all -- --check
 cargo test --all-features
 cargo clippy --all-targets --all-features -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
+cargo check --no-default-features --features alloc,idna,serde --target thumbv7em-none-eabihf
 ```
 
 ## Commits
