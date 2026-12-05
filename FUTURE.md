@@ -7,7 +7,6 @@ This document lists the planned work that is not started yet.
 - Add support for building without the `alloc` feature.
     - The owned types & the fns that return them would be gated behind `alloc`.
     - The `Ref` types use the validation fns on `Domain`, which need a home without `alloc`.
-- Add a CI job that tests with the minimal dependency versions.
 - Add a `cargo semver-checks` CI job after 1.0.
 
 ## Addresses
