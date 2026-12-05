@@ -47,3 +47,4 @@ A change that spans two of the above can use both tags, like `[ip][socket]`.
 ## Versions
 
 - Breaking changes bump the minor version while the crate is below `1.0`.
+- Raising the MSRV bumps the minor version.

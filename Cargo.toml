@@ -1,14 +1,14 @@
 [package]
 name = "address"
 version = "0.25.0"
-description = "Network address types with strict validation, owned & borrowed variants, and standard library conversions."
+description = "This library provides network address types with strict validation, owned & borrowed variants, and standard library conversions."
 repository = "https://github.com/nikdeapen/address"
 edition = "2024"
-rust-version = "1.87"
 license = "MIT"
+rust-version = "1.87"
 keywords = ["address", "ip", "domain", "socket", "network"]
-categories = ["network-programming", "parser-implementations"]
-exclude = [".github/", ".idea/", ".gitignore", "CONTRIBUTING.md", "FUTURE.md", "ISSUES.md"]
+categories = ["network-programming", "no-std", "parser-implementations"]
+exclude = [".github/", ".idea/", ".gitignore", "CONTRIBUTING.md", "FUTURE.md", "ISSUES.md", "NOTES.md"]
 
 [package.metadata.docs.rs]
 all-features = true
@@ -22,6 +22,13 @@ copy_iterator = "warn"
 module_inception = "allow"
 must_use_candidate = "warn"
 
+[features]
+alloc = []
+default = ["std"]
+idna = ["dep:idna"]
+serde = ["dep:serde"]
+std = ["alloc", "idna?/std", "serde?/std"]
+
 [dependencies]
 idna = { version = "1.1", optional = true, default-features = false, features = ["alloc", "compiled_data"] }
 serde = { version = "1.0.121", optional = true, default-features = false, features = ["alloc"] }
@@ -29,10 +36,3 @@ serde = { version = "1.0.121", optional = true, default-features = false, featur
 [dev-dependencies]
 postcard = { version = "1.1", features = ["alloc"] }
 serde_json = "1.0"
-
-[features]
-alloc = []
-default = ["std"]
-idna = ["dep:idna"]
-serde = ["dep:serde"]
-std = ["alloc", "idna?/std", "serde?/std"]

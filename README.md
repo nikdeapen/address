@@ -31,6 +31,11 @@ The crate is `no_std`. The following features select what it builds on:
 address = { version = "0.25.0", default-features = false, features = ["alloc"] }
 ```
 
+## Rust Version
+
+The minimum supported Rust version is the `rust-version` in `Cargo.toml`, which the build checks.
+Raising it is a minor version change, not a breaking one.
+
 ## Address Types
 
 There are 6 core address types:

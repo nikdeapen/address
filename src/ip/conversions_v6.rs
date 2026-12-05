@@ -4,25 +4,22 @@ use crate::{ConversionError, Host, HostRef, IPAddress, IPv4Address, IPv6Address,
 impl IPv6Address {
     //! Conversions
 
-    /// Converts an IPv4-compatible or IPv4-mapped address to an IPv4 address.
+    /// Converts an IPv4-compatible `(::a.b.c.d)` address to an IPv4 address.
     ///
     /// # Notes
     /// - Any address in `::/96` matches the compatible pattern.
     ///     - This includes `::1`, the IPv6 loopback, which converts to `0.0.0.1`.
-    /// - Use [`Self::to_v4_mapped`] to accept only mapped addresses.
-    pub const fn to_v4(self) -> Result<IPv4Address, ConversionError> {
+    /// - An IPv4-mapped address is an error; see [`Self::to_v4_mapped`].
+    pub const fn to_v4_compatible(self) -> Result<IPv4Address, ConversionError> {
         match self.address() {
             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, a, b, c, d] => Ok(IPv4Address::new([a, b, c, d])),
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFF, a, b, c, d] => {
-                Ok(IPv4Address::new([a, b, c, d]))
-            }
             _ => Err(NotIPv4Address),
         }
     }
 
     /// Converts an IPv4-mapped `(::ffff:a.b.c.d)` address to an IPv4 address.
     ///
-    /// Unlike [`Self::to_v4`], IPv4-compatible addresses `(::a.b.c.d)` are an error.
+    /// An IPv4-compatible address is an error; see [`Self::to_v4_compatible`].
     pub const fn to_v4_mapped(self) -> Result<IPv4Address, ConversionError> {
         match self.address() {
             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFF, a, b, c, d] => {
@@ -69,18 +66,18 @@ mod tests {
     };
 
     #[test]
-    fn to_v4() {
+    fn to_v4_compatible() {
         let test_cases: &[(IPv6Address, Result<IPv4Address, ConversionError>)] = &[
             (
                 IPv6Address::from([0, 0, 0, 0, 0, 0, 0x7F00, 1]),
                 Ok(IPv4Address::LOCALHOST),
             ),
-            (
-                IPv6Address::from([0, 0, 0, 0, 0, 0xFFFF, 0x7F00, 1]),
-                Ok(IPv4Address::LOCALHOST),
-            ),
             (IPv6Address::LOCALHOST, Ok(IPv4Address::from([0, 0, 0, 1]))),
             (IPv6Address::UNSPECIFIED, Ok(IPv4Address::UNSPECIFIED)),
+            (
+                IPv6Address::from([0, 0, 0, 0, 0, 0xFFFF, 0x7F00, 1]),
+                Err(NotIPv4Address),
+            ),
             (
                 IPv6Address::from([1, 0, 0, 0, 0, 0, 0, 0]),
                 Err(NotIPv4Address),
@@ -92,24 +89,43 @@ mod tests {
         ];
 
         for (ip, expected) in test_cases {
-            let result: Result<IPv4Address, ConversionError> = ip.to_v4();
+            let result: Result<IPv4Address, ConversionError> = ip.to_v4_compatible();
             assert_eq!(result, *expected, "ip={}", ip);
         }
+    }
 
-        let ip: IPv6Address = IPv6Address::from([0, 0, 0, 0, 0, 0xFFFF, 0x7F00, 1]);
-        let result: Result<IPv4Address, ConversionError> = ip.to_v4_mapped();
-        let expected: Result<IPv4Address, ConversionError> = Ok(IPv4Address::LOCALHOST);
-        assert_eq!(result, expected);
+    #[test]
+    fn to_v4_mapped() {
+        let test_cases: &[(IPv6Address, Result<IPv4Address, ConversionError>)] = &[
+            (
+                IPv6Address::from([0, 0, 0, 0, 0, 0xFFFF, 0x7F00, 1]),
+                Ok(IPv4Address::LOCALHOST),
+            ),
+            (
+                IPv6Address::from([0, 0, 0, 0, 0, 0, 0x7F00, 1]),
+                Err(NotIPv4Address),
+            ),
+            (IPv6Address::LOCALHOST, Err(NotIPv4Address)),
+            (IPv6Address::UNSPECIFIED, Err(NotIPv4Address)),
+            (
+                IPv6Address::from([1, 0, 0, 0, 0, 0xFFFF, 0x7F00, 1]),
+                Err(NotIPv4Address),
+            ),
+        ];
 
-        let ip: IPv6Address = IPv6Address::from([0, 0, 0, 0, 0, 0, 0x7F00, 1]);
-        let result: Result<IPv4Address, ConversionError> = ip.to_v4_mapped();
-        let expected: Result<IPv4Address, ConversionError> = Err(NotIPv4Address);
-        assert_eq!(result, expected);
+        for (ip, expected) in test_cases {
+            let result: Result<IPv4Address, ConversionError> = ip.to_v4_mapped();
+            assert_eq!(result, *expected, "ip={}", ip);
+        }
+    }
 
-        let ip: IPv6Address = IPv6Address::LOCALHOST;
-        let result: Result<IPv4Address, ConversionError> = ip.to_v4_mapped();
-        let expected: Result<IPv4Address, ConversionError> = Err(NotIPv4Address);
-        assert_eq!(result, expected);
+    #[test]
+    fn v4_round_trip() {
+        let ip: IPv4Address = IPv4Address::LOCALHOST;
+        assert_eq!(ip.to_v6_compatible().to_v4_compatible(), Ok(ip));
+        assert_eq!(ip.to_v6_mapped().to_v4_mapped(), Ok(ip));
+        assert_eq!(ip.to_v6_compatible().to_v4_mapped(), Err(NotIPv4Address));
+        assert_eq!(ip.to_v6_mapped().to_v4_compatible(), Err(NotIPv4Address));
     }
 
     #[test]
