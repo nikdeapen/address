@@ -21,7 +21,8 @@ cargo clippy --manifest-path fuzz/Cargo.toml -- -D warnings
 
 ## Fuzzing
 
-The `fuzz` directory has the `cargo fuzz` targets for the `parse` fns. They need nightly Rust.
+The `fuzz` directory has the `cargo fuzz` targets for the `parse` fns & the `serde` impls. They need
+nightly Rust.
 
 ```sh
 cargo +nightly fuzz list

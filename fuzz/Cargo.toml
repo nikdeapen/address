@@ -51,6 +51,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "serde"
+path = "fuzz_targets/serde.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "socket"
 path = "fuzz_targets/socket.rs"
 test = false
@@ -65,5 +72,8 @@ doc = false
 bench = false
 
 [dependencies]
-address = { path = "..", features = ["idna"] }
+address = { path = "..", features = ["idna", "serde"] }
 libfuzzer-sys = "0.4"
+postcard = { version = "1.1", features = ["alloc"] }
+serde = "1.0"
+serde_json = "1.0"
