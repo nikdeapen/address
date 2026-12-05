@@ -8,7 +8,7 @@ impl SocketAddressV6 {
     ///
     /// # Notes
     /// - The IPv6 address must be bracketed: `[::1]:80`.
-    /// - A numeric IPv6 zone is accepted & ignored: `[fe80::1%1]:80` parses as `[fe80::1]:80`.
+    /// - An IPv6 zone is not accepted. (`[fe80::1%1]:80` is invalid)
     pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
         let (ip, port): (&[u8], u16) = parse_port(text)?;
         if !ip.starts_with(b"[") {
@@ -37,9 +37,10 @@ mod tests {
             (b"[::1]:65536", Err(InvalidPort)),
             (b"[::1]:\xFF", Err(InvalidPort)),
             (b"[::1]:80", Ok(IPv6Address::LOCALHOST.to_socket(80))),
-            (b"[::1%1]:80", Ok(IPv6Address::LOCALHOST.to_socket(80))),
             (b"[xx]:80", Err(InvalidIPv6Address)),
             (b"[]:80", Err(InvalidIPv6Address)),
+            (b"[::1%1]:80", Err(InvalidIPv6Address)),
+            (b"[::1%0]:80", Err(InvalidIPv6Address)),
             (b"[::1%]:80", Err(InvalidIPv6Address)),
             (b"[::1%eth0]:80", Err(InvalidIPv6Address)),
             (b"[::1%4294967296]:80", Err(InvalidIPv6Address)),

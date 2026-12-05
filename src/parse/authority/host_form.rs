@@ -45,7 +45,7 @@ mod tests {
     fn classify() {
         let test_cases: &[(&str, Result<HostForm, ParseError>)] = &[
             ("[::1]", Ok(HostForm::IP(IPv6Address::LOCALHOST.to_ip()))),
-            ("[::1%1]", Ok(HostForm::IP(IPv6Address::LOCALHOST.to_ip()))),
+            ("[::1%1]", Err(InvalidIPv6Address)),
             ("[::1%eth0]", Err(InvalidIPv6Address)),
             ("[]", Err(InvalidIPv6Address)),
             ("[127.0.0.1]", Err(InvalidIPv6Address)),

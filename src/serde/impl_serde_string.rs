@@ -284,23 +284,12 @@ mod tests {
 
     #[test]
     fn zone() {
-        let expected: Authority = IPv6Address::from([0xFE80, 0, 0, 0, 0, 0, 0, 1])
-            .to_host()
-            .into_authority(80);
         let json: &str = "\"[fe80::1%7]:80\"";
 
-        let authority: Authority = serde_json::from_str(json).unwrap();
-        assert_eq!(authority, expected);
-        assert_eq!(
-            serde_json::to_string(&authority).unwrap(),
-            "\"[fe80::1]:80\""
-        );
+        let result: Result<Authority, serde_json::Error> = serde_json::from_str(json);
+        assert!(result.is_err());
 
-        let authority: AuthorityRef = serde_json::from_str(json).unwrap();
-        assert_eq!(authority, expected);
-        assert_eq!(
-            serde_json::to_string(&authority).unwrap(),
-            "\"[fe80::1]:80\""
-        );
+        let result: Result<AuthorityRef, serde_json::Error> = serde_json::from_str(json);
+        assert!(result.is_err());
     }
 }

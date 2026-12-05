@@ -176,18 +176,18 @@ mod tests {
 
     #[test]
     fn zone() {
-        let expected: SocketAddressV6 =
+        let socket: SocketAddressV6 =
             IPv6Address::from([0xFE80, 0, 0, 0, 0, 0, 0, 1]).to_socket(80);
-        let std_json: String = serde_json::to_string(&expected.to_std_with(0, 7)).unwrap();
+        let std_json: String = serde_json::to_string(&socket.to_std_with(0, 7)).unwrap();
         assert_eq!(std_json, "\"[fe80::1%7]:80\"");
 
-        let socket: SocketAddressV6 = serde_json::from_str(std_json.as_str()).unwrap();
-        assert_eq!(socket, expected);
-        assert_eq!(serde_json::to_string(&socket).unwrap(), "\"[fe80::1]:80\"");
+        let result: Result<SocketAddressV6, serde_json::Error> =
+            serde_json::from_str(std_json.as_str());
+        assert!(result.is_err());
 
-        let socket: SocketAddress = serde_json::from_str(std_json.as_str()).unwrap();
-        assert_eq!(socket, expected.to_socket());
-        assert_eq!(serde_json::to_string(&socket).unwrap(), "\"[fe80::1]:80\"");
+        let result: Result<SocketAddress, serde_json::Error> =
+            serde_json::from_str(std_json.as_str());
+        assert!(result.is_err());
     }
 
     #[test]

@@ -1,5 +1,5 @@
 use crate::ParseError::InvalidIPv6Address;
-use crate::{IPv6Address, ParseError, impl_parse, parse_digits};
+use crate::{IPv6Address, ParseError, impl_parse};
 use std::net::Ipv6Addr;
 use std::str::FromStr;
 
@@ -10,7 +10,8 @@ impl IPv6Address {
     ///
     /// # Notes
     /// - The embedded IPv4 form is accepted. (`::ffff:1.2.3.4`)
-    /// - Brackets & zones are not accepted; see [SocketAddressV6](crate::SocketAddressV6).
+    /// - Brackets are not accepted; see [SocketAddressV6](crate::SocketAddressV6).
+    /// - A zone is not accepted. (`fe80::1%1` is invalid)
     pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
         const MAX_STR_LEN: usize = "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255".len();
         if text.len() > MAX_STR_LEN || !text.is_ascii() {
@@ -22,32 +23,13 @@ impl IPv6Address {
             .into())
     }
 
-    /// Parses an [IPv6Address] from the bracketed `text`, ignoring an optional numeric zone.
+    /// Parses an [IPv6Address] from the bracketed `text`.
     pub(crate) fn parse_bracketed(text: &[u8]) -> Result<Self, ParseError> {
         let text: &[u8] = text
             .strip_prefix(b"[")
             .and_then(|text| text.strip_suffix(b"]"))
             .ok_or(InvalidIPv6Address)?;
-        let text: &[u8] = Self::strip_zone(text).ok_or(InvalidIPv6Address)?;
         Self::parse(text)
-    }
-
-    /// Strips the ignored zone suffix from the `text`, the inner text of a bracketed IPv6 address.
-    ///
-    /// # Notes
-    /// - The `text` is returned unchanged if there is no `%`; an invalid zone is `None`.
-    /// - The zone must be a decimal `u32`, with no sign.
-    /// - Leading zeros are allowed, matching the standard library.
-    ///
-    /// # Examples
-    /// - `fe80::1%1` -> `Some("fe80::1")`
-    /// - `fe80::1`   -> `Some("fe80::1")`
-    /// - `fe80::1%`  -> `None`
-    fn strip_zone(text: &[u8]) -> Option<&[u8]> {
-        match text.iter().position(|c| *c == b'%') {
-            Some(percent) => parse_digits(&text[percent + 1..]).map(|_| &text[..percent]),
-            None => Some(text),
-        }
     }
 }
 
@@ -110,7 +92,9 @@ mod tests {
     fn parse_bracketed() {
         let test_cases: &[(&str, Result<IPv6Address, ParseError>)] = &[
             ("[::1]", Ok(IPv6Address::LOCALHOST)),
-            ("[::1%1]", Ok(IPv6Address::LOCALHOST)),
+            ("[::1%1]", Err(InvalidIPv6Address)),
+            ("[::1%0]", Err(InvalidIPv6Address)),
+            ("[::1%]", Err(InvalidIPv6Address)),
             ("[::1%eth0]", Err(InvalidIPv6Address)),
             ("[]", Err(InvalidIPv6Address)),
             ("[127.0.0.1]", Err(InvalidIPv6Address)),
@@ -123,28 +107,6 @@ mod tests {
             let result: Result<IPv6Address, ParseError> =
                 IPv6Address::parse_bracketed(input.as_bytes());
             assert_eq!(result, *expected, "input={}", input);
-        }
-    }
-
-    #[test]
-    fn strip_zone() {
-        let test_cases: &[(&str, Option<&str>)] = &[
-            ("::1", Some("::1")),
-            ("::1%1", Some("::1")),
-            ("::1%0", Some("::1")),
-            ("::1%01", Some("::1")),
-            ("::1%4294967295", Some("::1")),
-            ("::1%", None),
-            ("::1%eth0", None),
-            ("::1%+1", None),
-            ("::1%4294967296", None),
-            ("::1%1%2", None),
-        ];
-
-        for (input, expected) in test_cases {
-            let result: Option<&[u8]> = IPv6Address::strip_zone(input.as_bytes());
-            let expected: Option<&[u8]> = expected.map(str::as_bytes);
-            assert_eq!(result, expected, "input={}", input);
         }
     }
 
