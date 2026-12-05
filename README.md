@@ -12,7 +12,7 @@ library conversions.
 ## Usage
 
 ```toml
-address = "0.24.0"
+address = "0.25.0"
 ```
 
 ## Features
@@ -28,7 +28,7 @@ The crate is `no_std`. The following features select what it builds on:
 - `alloc`: Builds on `alloc`, which the owned types need. It is required for now.
 
 ```toml
-address = { version = "0.24.0", default-features = false, features = ["alloc"] }
+address = { version = "0.25.0", default-features = false, features = ["alloc"] }
 ```
 
 ## Address Types
