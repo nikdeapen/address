@@ -11,7 +11,6 @@ This document lists the planned work that is not started yet.
 
 ## Addresses
 
-- Add `idna` support to the `Host`, `Endpoint`, and `Authority` types.
 - Add DNS support via implementing `std::net::ToSocketAddrs` as well as async support.
 
 ## Parse

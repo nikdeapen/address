@@ -12,6 +12,8 @@
       `is_multicast`.
 - Added `IPAddress::to_canonical` & `IPv6Address::to_canonical` to convert an IPv4-mapped IPv6
   address to its IPv4 address.
+- Added `parse_unicode` & `to_unicode` to `Host`, `Endpoint`, & `Authority` with the `idna` feature.
+  Their `Ref` types have `to_unicode`.
 
 ### Other Changes
 

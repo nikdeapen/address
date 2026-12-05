@@ -23,6 +23,16 @@ pub(crate) fn parse_port(text: &[u8]) -> Result<(&[u8], u16), ParseError> {
     Ok((&text[..colon], port))
 }
 
+/// Parses the port from the Unicode `text`, returning `(text_before_port_colon, port)`.
+///
+/// See [parse_port] for the rules.
+#[cfg(feature = "idna")]
+pub(crate) fn parse_port_str(text: &str) -> Result<(&str, u16), ParseError> {
+    let (before, port): (&[u8], u16) = parse_port(text.as_bytes())?;
+    let (before, _): (&str, &str) = text.split_at(before.len());
+    Ok((before, port))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::ParseError::InvalidPort;
@@ -71,6 +81,27 @@ mod tests {
         for input in test_cases {
             let result: Result<(&[u8], u16), ParseError> = parse_port(input);
             assert_eq!(result, Err(InvalidPort), "input={:?}", input);
+        }
+    }
+
+    #[cfg(feature = "idna")]
+    #[test]
+    fn ports_str() {
+        let test_cases: &[TestCase] = &[
+            ("localhost:80", Ok(("localhost", 80))),
+            ("bücher.example:443", Ok(("bücher.example", 443))),
+            ("ü:ü:80", Ok(("ü:ü", 80))),
+            (":80", Ok(("", 80))),
+            ("", Err(InvalidPort)),
+            ("ü", Err(InvalidPort)),
+            ("ü:", Err(InvalidPort)),
+            ("ü:８０", Err(InvalidPort)),
+            ("ü：80", Err(InvalidPort)),
+        ];
+
+        for (input, expected) in test_cases {
+            let result: Result<(&str, u16), ParseError> = crate::parse_port_str(input);
+            assert_eq!(result, *expected, "input={}", input);
         }
     }
 }
