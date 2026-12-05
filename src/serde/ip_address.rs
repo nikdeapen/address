@@ -91,6 +91,7 @@ mod tests {
     use super::IPAddressBytesVisitor;
     use crate::serde::test_util::{assert_json, assert_postcard};
     use crate::{IPAddress, IPv4Address, IPv6Address};
+    use serde::de::IntoDeserializer;
     use serde::de::value::{
         BorrowedBytesDeserializer, BytesDeserializer, Error as ValueError, StrDeserializer,
     };
@@ -196,7 +197,7 @@ mod tests {
         ];
 
         for (text, expected) in test_cases {
-            let deserializer: StrDeserializer<ValueError> = StrDeserializer::new(text);
+            let deserializer: StrDeserializer<ValueError> = (*text).into_deserializer();
             let result: Option<IPAddress> = IPAddress::deserialize(deserializer).ok();
             assert_eq!(result, *expected, "text={}", text);
         }
