@@ -37,6 +37,7 @@
 
 - Made `DomainRef::new_unchecked`, the `to_ref` fns, `Endpoint::domain`, `Authority::host`, &
   `Domain::is_hostname` `const`.
+- Documented that a domain name whose final label is a bare `0x` is rejected.
 
 ## 0.27.0
 

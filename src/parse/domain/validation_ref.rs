@@ -79,7 +79,6 @@ impl<'a> DomainRef<'a> {
         }
     }
 
-    /// Gets the final label of the domain `name`.
     const fn final_label(name: &[u8]) -> &[u8] {
         let mut start: usize = name.len();
         while start > 0 && name[start - 1] != b'.' {
@@ -89,6 +88,8 @@ impl<'a> DomainRef<'a> {
     }
 
     /// Checks if the domain `label` is numeric: all digits, or `0x` followed by hex digits.
+    ///
+    /// A bare `0x` is numeric.
     const fn is_numeric_label(label: &[u8]) -> bool {
         let (digits, hex): (&[u8], bool) = match label {
             [b'0', b'x' | b'X', digits @ ..] => (digits, true),
@@ -105,7 +106,6 @@ impl<'a> DomainRef<'a> {
         true
     }
 
-    /// Classifies the domain `name`.
     pub(crate) const fn classify_name(name: &[u8]) -> NameClass {
         if name.is_empty()
             || name.len() > Self::MAX_NAME_LEN
@@ -158,6 +158,7 @@ impl<'a> DomainRef<'a> {
     /// - The trailing root dot of a fully-qualified name is rejected.
     /// - A final label of `0x` followed by hex digits is rejected, so `127.0.0.0x1` is not a name.
     ///     - Resolvers read such a label as an IPv4 number.
+    ///     - A bare `0x` is rejected too, so `example.0x` is not a name.
     ///
     /// # Examples
     /// ```

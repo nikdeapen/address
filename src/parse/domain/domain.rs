@@ -26,7 +26,6 @@ impl Domain {
         }
     }
 
-    /// Parses a [Domain] from the `text`.
     fn parse_string(text: String) -> Result<Self, InvalidAddressError<String>> {
         let len: usize = text.len();
         Self::parse_string_prefix(text, len)

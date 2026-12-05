@@ -21,7 +21,6 @@ pub struct InvalidConversionError<T> {
 impl<T> InvalidConversionError<T> {
     //! Construction
 
-    /// Creates a new [InvalidConversionError].
     pub(crate) const fn new(value: T, error: ConversionError) -> Self {
         Self { value, error }
     }

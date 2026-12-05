@@ -52,8 +52,11 @@ impl<'a> TryFrom<HostRef<'a>> for DomainRef<'a> {
 #[cfg(test)]
 mod tests {
     use crate::ConversionError::NotDomain;
-    use crate::{Domain, DomainRef, Endpoint, EndpointRef, Host, HostRef, IPv4Address};
+    #[cfg(feature = "alloc")]
+    use crate::{Domain, Endpoint, EndpointRef, Host};
+    use crate::{DomainRef, HostRef, IPv4Address};
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn to_domain() {
         let domain: DomainRef = DomainRef::LOCALHOST;
@@ -62,6 +65,7 @@ mod tests {
         assert_eq!(result.name(), expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn to_endpoint() {
         let domain: DomainRef = DomainRef::LOCALHOST;
@@ -74,6 +78,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn to_host() {
         let domain: DomainRef = DomainRef::LOCALHOST;
@@ -86,6 +91,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn from() {
         let owned: Domain = Domain::localhost();

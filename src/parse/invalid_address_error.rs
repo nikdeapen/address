@@ -21,7 +21,6 @@ pub struct InvalidAddressError<T> {
 impl<T> InvalidAddressError<T> {
     //! Construction
 
-    /// Creates a new [InvalidAddressError].
     pub(crate) const fn new(value: T, error: ParseError) -> Self {
         Self { value, error }
     }

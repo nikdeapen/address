@@ -64,7 +64,9 @@ impl<'a> EndpointRef<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Domain, DomainRef, Endpoint, EndpointRef};
+    #[cfg(feature = "alloc")]
+    use crate::{Domain, Endpoint};
+    use crate::{DomainRef, EndpointRef};
 
     #[test]
     fn construction() {
@@ -85,6 +87,7 @@ mod tests {
         assert_eq!(port, 80);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn equality() {
         let owned: Endpoint = Endpoint::new(Domain::localhost(), 80);

@@ -91,11 +91,12 @@ impl<'a> TryFrom<HostRef<'a>> for IPAddress {
 
 #[cfg(test)]
 mod tests {
-    use crate::ConversionError::{NotIPAddress, NotIPv4Address, NotIPv6Address};
-    use crate::{
-        ConversionError, Domain, DomainRef, Host, HostRef, IPAddress, IPv4Address, IPv6Address,
-        InvalidConversionError, SocketAddress,
-    };
+    #[cfg(feature = "alloc")]
+    use crate::ConversionError::NotIPAddress;
+    use crate::ConversionError::{NotIPv4Address, NotIPv6Address};
+    use crate::{ConversionError, IPAddress, IPv4Address, IPv6Address, SocketAddress};
+    #[cfg(feature = "alloc")]
+    use crate::{Domain, DomainRef, Host, HostRef, InvalidConversionError};
 
     #[test]
     fn to_v4() {
@@ -155,6 +156,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn to_host() {
         let ip: IPAddress = IPAddress::V4(IPv4Address::LOCALHOST);
@@ -179,6 +181,7 @@ mod tests {
         assert_eq!(result, expected);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn try_from() {
         let host: Host = IPv4Address::LOCALHOST.to_host();

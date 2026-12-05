@@ -131,12 +131,13 @@ impl_deserialize_string_ref!(HostRef, Host, "a borrowed host string");
 
 #[cfg(test)]
 mod tests {
+    #[cfg(feature = "alloc")]
     use crate::serde::test_util::{assert_json, assert_postcard};
-    use crate::{
-        Authority, AuthorityRef, Domain, DomainRef, Endpoint, EndpointRef, Host, HostRef,
-        IPv4Address, IPv6Address,
-    };
+    #[cfg(feature = "alloc")]
+    use crate::{Authority, Domain, Endpoint, Host};
+    use crate::{AuthorityRef, DomainRef, EndpointRef, HostRef, IPv4Address, IPv6Address};
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn json() {
         assert_json(Domain::localhost(), "\"localhost\"");
@@ -154,6 +155,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn postcard() {
         let bytes: Vec<u8> = assert_postcard(Domain::localhost());
@@ -190,6 +192,7 @@ mod tests {
         assert_eq!(serde_json::to_string(&authority).unwrap(), json);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn mixed_case() {
         let domain: Domain = serde_json::from_str("\"LocalHost\"").unwrap();
@@ -205,6 +208,7 @@ mod tests {
         assert!(serde_json::from_str::<AuthorityRef>("\"LocalHost:80\"").is_err());
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn escaped_input() {
         let json: &str = "\"local\\u0068ost\"";
@@ -219,6 +223,7 @@ mod tests {
         assert!(serde_json::from_str::<HostRef>(json).is_err());
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn invalid_input() {
         assert!(serde_json::from_str::<Domain>("\"Local!Host\"").is_err());
@@ -227,6 +232,7 @@ mod tests {
         assert!(serde_json::from_str::<Domain>("42").is_err());
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn expecting_message() {
         let error: String = serde_json::from_str::<Domain>("42")
@@ -253,6 +259,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn postcard_refs() {
         let domain: DomainRef = DomainRef::EXAMPLE;
@@ -292,6 +299,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn zone() {
         let json: &str = "\"[fe80::1%7]:80\"";

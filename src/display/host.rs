@@ -32,7 +32,7 @@ impl<'a> Display for HostRef<'a> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "alloc"))]
 mod tests {
     use crate::{Domain, Host, IPv4Address, IPv6Address};
 

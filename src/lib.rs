@@ -3,9 +3,8 @@
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![cfg_attr(docsrs, doc(auto_cfg))]
 #![cfg_attr(not(test), no_std)]
-
-#[cfg(all(test, not(feature = "alloc")))]
-compile_error!("The tests need the `alloc` feature.");
+// The docs of the `Ref` types link to the owned types, which need the `alloc` feature.
+#![cfg_attr(not(feature = "alloc"), allow(rustdoc::broken_intra_doc_links))]
 
 #[cfg(feature = "alloc")]
 extern crate alloc;

@@ -80,7 +80,9 @@ impl<'a> AuthorityRef<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Authority, AuthorityRef, Domain, DomainRef, Host, HostRef, IPv4Address};
+    #[cfg(feature = "alloc")]
+    use crate::{Authority, Domain, Host};
+    use crate::{AuthorityRef, DomainRef, HostRef, IPv4Address};
 
     #[test]
     fn construction() {
@@ -101,6 +103,7 @@ mod tests {
         assert_eq!(port, 80);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn equality() {
         let owned: Authority = Authority::new(Host::Domain(Domain::localhost()), 80);
