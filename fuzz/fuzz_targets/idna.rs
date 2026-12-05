@@ -28,13 +28,8 @@ fn a_labels(name: &str) -> impl Iterator<Item = &str> {
 }
 
 /// Checks that the Unicode form of the `domain` parses back to the `domain`.
-///
-/// A Unicode form with a non-ASCII `xn--` label is skipped, since it is known not to parse back.
 fn check_unicode(domain: &Domain) {
     if let Ok(unicode) = domain.to_unicode() {
-        let known: bool = a_labels(&unicode).any(|label| !label.is_ascii());
-        if !known {
-            assert_eq!(Domain::parse_unicode(&unicode).as_ref(), Ok(domain));
-        }
+        assert_eq!(Domain::parse_unicode(&unicode).as_ref(), Ok(domain));
     }
 }
