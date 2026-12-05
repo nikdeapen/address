@@ -1,0 +1,69 @@
+[package]
+name = "address-fuzz"
+version = "0.0.0"
+description = "This crate has the fuzz targets for the address crate."
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[[bin]]
+name = "authority"
+path = "fuzz_targets/authority.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "domain"
+path = "fuzz_targets/domain.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "endpoint"
+path = "fuzz_targets/endpoint.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "host"
+path = "fuzz_targets/host.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "idna"
+path = "fuzz_targets/idna.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ip"
+path = "fuzz_targets/ip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "socket"
+path = "fuzz_targets/socket.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "string"
+path = "fuzz_targets/string.rs"
+test = false
+doc = false
+bench = false
+
+[dependencies]
+address = { path = "..", features = ["idna"] }
+libfuzzer-sys = "0.4"

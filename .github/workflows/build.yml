@@ -93,6 +93,26 @@ jobs:
         run: |
           cargo check --locked --no-default-features --features alloc --target thumbv7em-none-eabihf
           cargo check --locked --no-default-features --features alloc,idna,serde --target thumbv7em-none-eabihf
+  fuzz:
+    name: Fuzz
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v7
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: fuzz
+          workspaces: fuzz
+      - name: Format
+        run: cargo fmt --manifest-path fuzz/Cargo.toml -- --check
+      - name: Lint
+        run: cargo clippy --locked --manifest-path fuzz/Cargo.toml -- -D warnings
   docs_rs:
     name: Docs.rs
     runs-on: ubuntu-latest
@@ -115,7 +135,7 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [ fmt, test, msrv, no_std ]
+    needs: [ fmt, test, msrv, no_std, fuzz ]
     if: always()
     steps:
       - name: Check Results
@@ -124,3 +144,4 @@ jobs:
           test "${{ needs.test.result }}" = "success"
           test "${{ needs.msrv.result }}" = "success"
           test "${{ needs.no_std.result }}" = "success"
+          test "${{ needs.fuzz.result }}" = "success"
