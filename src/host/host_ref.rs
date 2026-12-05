@@ -1,4 +1,6 @@
-use crate::{DomainRef, Host, IPAddress};
+#[cfg(feature = "alloc")]
+use crate::Host;
+use crate::{DomainRef, IPAddress};
 
 /// A [Host] reference.
 ///
@@ -22,6 +24,7 @@ pub enum HostRef<'a> {
     IPAddress(IPAddress),
 }
 
+#[cfg(feature = "alloc")]
 impl<'a> PartialEq<Host> for HostRef<'a> {
     fn eq(&self, other: &Host) -> bool {
         *self == other.to_ref()

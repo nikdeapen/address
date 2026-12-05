@@ -7,7 +7,7 @@ edition = "2024"
 license = "MIT"
 rust-version = "1.87"
 keywords = ["address", "ip", "domain", "socket", "network"]
-categories = ["network-programming", "no-std", "parser-implementations"]
+categories = ["network-programming", "no-std", "no-std::no-alloc", "parser-implementations"]
 exclude = [".github/", ".idea/", ".gitignore", "CONTRIBUTING.md", "FUTURE.md", "ISSUES.md", "NOTES.md"]
 
 [package.metadata.docs.rs]
@@ -23,15 +23,15 @@ module_inception = "allow"
 must_use_candidate = "warn"
 
 [features]
-alloc = []
+alloc = ["serde?/alloc"]
 default = ["std"]
-idna = ["dep:idna"]
+idna = ["alloc", "dep:idna"]
 serde = ["dep:serde"]
 std = ["alloc", "idna?/std", "serde?/std"]
 
 [dependencies]
 idna = { version = "1.1", optional = true, default-features = false, features = ["alloc", "compiled_data"] }
-serde = { version = "1.0.121", optional = true, default-features = false, features = ["alloc"] }
+serde = { version = "1.0.121", optional = true, default-features = false }
 
 [dev-dependencies]
 postcard = { version = "1.1", features = ["alloc"] }

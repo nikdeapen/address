@@ -1,25 +1,31 @@
-use crate::{Domain, DomainRef};
+#[cfg(feature = "alloc")]
+use crate::Domain;
+use crate::DomainRef;
 use core::borrow::Borrow;
 use core::fmt::{Debug, Display, Formatter};
 
+#[cfg(feature = "alloc")]
 impl Debug for Domain {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
+#[cfg(feature = "alloc")]
 impl Display for Domain {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(&self.to_ref(), f)
     }
 }
 
+#[cfg(feature = "alloc")]
 impl AsRef<str> for Domain {
     fn as_ref(&self) -> &str {
         self.name()
     }
 }
 
+#[cfg(feature = "alloc")]
 impl Borrow<str> for Domain {
     fn borrow(&self) -> &str {
         self.name()

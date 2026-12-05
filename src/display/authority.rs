@@ -1,12 +1,16 @@
-use crate::{Authority, AuthorityRef, EndpointRef, HostRef};
+#[cfg(feature = "alloc")]
+use crate::Authority;
+use crate::{AuthorityRef, EndpointRef, HostRef};
 use core::fmt::{Debug, Display, Formatter};
 
+#[cfg(feature = "alloc")]
 impl Debug for Authority {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
+#[cfg(feature = "alloc")]
 impl Display for Authority {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(&self.to_ref(), f)

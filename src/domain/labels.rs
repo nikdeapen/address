@@ -1,6 +1,9 @@
-use crate::{Domain, DomainRef};
+#[cfg(feature = "alloc")]
+use crate::Domain;
+use crate::DomainRef;
 use core::iter::FusedIterator;
 
+#[cfg(feature = "alloc")]
 impl Domain {
     //! Labels
 

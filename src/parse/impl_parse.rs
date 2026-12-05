@@ -20,6 +20,7 @@ macro_rules! impl_parse {
 }
 
 /// Implements `TryFrom<String>` for an owned type, delegating to its string parser.
+#[cfg(feature = "alloc")]
 macro_rules! impl_parse_string {
     ($ty:ident) => {
         /// The `text` is returned unmodified in the error.
@@ -48,4 +49,5 @@ macro_rules! impl_parse_ref {
 
 pub(crate) use impl_parse;
 pub(crate) use impl_parse_ref;
+#[cfg(feature = "alloc")]
 pub(crate) use impl_parse_string;

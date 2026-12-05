@@ -1,4 +1,6 @@
-use crate::{Domain, NameClass};
+#[cfg(feature = "alloc")]
+use crate::Domain;
+use crate::NameClass;
 
 /// A [Domain] reference.
 ///
@@ -36,10 +38,10 @@ impl<'a> DomainRef<'a> {
     /// Creates a new [DomainRef].
     ///
     /// # Safety
-    /// The `name` must be valid and lowercase. See [`Domain::is_valid_name`].
+    /// The `name` must be valid and lowercase. See [`Self::is_valid_name`].
     pub const unsafe fn new_unchecked(name: &'a str) -> Self {
         debug_assert!(matches!(
-            Domain::classify_name(name.as_bytes()),
+            Self::classify_name(name.as_bytes()),
             NameClass::Lowercase
         ));
 
@@ -49,7 +51,7 @@ impl<'a> DomainRef<'a> {
     /// Creates a new [DomainRef] from the static `name`.
     ///
     /// # Panics
-    /// The `name` must be valid and lowercase. See [`Domain::is_valid_name`].
+    /// The `name` must be valid and lowercase. See [`Self::is_valid_name`].
     ///
     /// # Examples
     /// ```
@@ -69,7 +71,7 @@ impl<'a> DomainRef<'a> {
     /// ```
     pub const fn from_static(name: &'static str) -> DomainRef<'static> {
         assert!(
-            matches!(Domain::classify_name(name.as_bytes()), NameClass::Lowercase),
+            matches!(Self::classify_name(name.as_bytes()), NameClass::Lowercase),
             "the domain name must be valid and lowercase"
         );
 
@@ -77,6 +79,7 @@ impl<'a> DomainRef<'a> {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl<'a> PartialEq<Domain> for DomainRef<'a> {
     fn eq(&self, other: &Domain) -> bool {
         *self == other.to_ref()

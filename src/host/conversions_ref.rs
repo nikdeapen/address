@@ -1,12 +1,13 @@
 use crate::ConversionError::{NotDomain, NotIPAddress};
-use crate::{
-    Authority, AuthorityRef, ConversionError, Domain, DomainRef, Host, HostRef, IPAddress,
-};
+#[cfg(feature = "alloc")]
+use crate::{Authority, Domain, Host};
+use crate::{AuthorityRef, ConversionError, DomainRef, HostRef, IPAddress};
 
 impl<'a> HostRef<'a> {
     //! Conversions
 
     /// Converts the host reference to a host.
+    #[cfg(feature = "alloc")]
     pub fn to_host(self) -> Host {
         match self {
             Self::Domain(domain) => Host::Domain(domain.to_domain()),
@@ -15,6 +16,7 @@ impl<'a> HostRef<'a> {
     }
 
     /// Converts the host reference to a domain.
+    #[cfg(feature = "alloc")]
     pub fn to_domain(self) -> Result<Domain, ConversionError> {
         if let Self::Domain(domain) = self {
             Ok(domain.to_domain())
@@ -42,6 +44,7 @@ impl<'a> HostRef<'a> {
     }
 
     /// Converts the host reference to an authority with the `port`.
+    #[cfg(feature = "alloc")]
     pub fn to_authority(self, port: u16) -> Authority {
         Authority::new(self.to_host(), port)
     }
@@ -52,6 +55,7 @@ impl<'a> HostRef<'a> {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl<'a> From<&'a Host> for HostRef<'a> {
     fn from(host: &'a Host) -> Self {
         host.to_ref()

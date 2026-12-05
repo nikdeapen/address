@@ -16,6 +16,14 @@
   Their `Ref` types have `to_unicode`.
 - Added the `std::net::ToSocketAddrs` impls for the socket address, endpoint, & authority types with
   the `std` feature, so they can be passed to fns like `TcpStream::connect`.
+- Added support for building without the `alloc` feature, so `default-features = false` builds:
+    - The IP address, socket address, & `Ref` types build without it, as do their `serde` impls.
+    - The owned types, the fns that return them, `InvalidAddressError`, & `InvalidConversionError`
+      need it.
+    - The `idna` feature turns it on.
+- Added the validation fns & the length constants of `Domain` to `DomainRef`: `is_valid_label`,
+  `is_valid_label_ignore_case`, `is_valid_name`, `is_valid_name_ignore_case`, `MAX_LABEL_LEN`, &
+  `MAX_NAME_LEN`.
 
 ### Other Changes
 

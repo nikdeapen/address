@@ -1,5 +1,5 @@
 use crate::ParseError::InvalidDomain;
-use crate::{Domain, DomainRef, ParseError, impl_parse_ref};
+use crate::{DomainRef, ParseError, impl_parse_ref};
 
 impl<'a> DomainRef<'a> {
     //! Parse
@@ -7,10 +7,10 @@ impl<'a> DomainRef<'a> {
     /// Parses a [DomainRef] from the `text`.
     ///
     /// # Notes
-    /// - Dot-separated ASCII labels. (see [`Domain::is_valid_name`])
-    /// - The name must already be lowercase; use [Domain] for normalization.
+    /// - Dot-separated ASCII labels. (see [`Self::is_valid_name`])
+    /// - The name must already be lowercase; use [Domain](crate::Domain) for normalization.
     pub fn parse(text: &'a [u8]) -> Result<Self, ParseError> {
-        if Domain::is_valid_name(text) {
+        if Self::is_valid_name(text) {
             let name: &str = unsafe { core::str::from_utf8_unchecked(text) };
             Ok(unsafe { Self::new_unchecked(name) })
         } else {

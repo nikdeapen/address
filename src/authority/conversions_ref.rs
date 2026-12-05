@@ -1,18 +1,22 @@
 use crate::ConversionError::{NotEndpoint, NotSocketAddress};
+#[cfg(feature = "alloc")]
+use crate::{Authority, Endpoint};
 use crate::{
-    Authority, AuthorityRef, ConversionError, Endpoint, EndpointRef, HostRef, SocketAddress,
-    SocketAddressV4, SocketAddressV6,
+    AuthorityRef, ConversionError, EndpointRef, HostRef, SocketAddress, SocketAddressV4,
+    SocketAddressV6,
 };
 
 impl<'a> AuthorityRef<'a> {
     //! Conversions
 
     /// Converts the authority reference to an authority.
+    #[cfg(feature = "alloc")]
     pub fn to_authority(self) -> Authority {
         Authority::new(self.host().to_host(), self.port())
     }
 
     /// Converts the authority reference to an endpoint.
+    #[cfg(feature = "alloc")]
     pub fn to_endpoint(self) -> Result<Endpoint, ConversionError> {
         if let HostRef::Domain(domain) = self.host() {
             Ok(Endpoint::new(domain.to_domain(), self.port()))
@@ -40,6 +44,7 @@ impl<'a> AuthorityRef<'a> {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl<'a> From<&'a Authority> for AuthorityRef<'a> {
     fn from(authority: &'a Authority) -> Self {
         authority.to_ref()

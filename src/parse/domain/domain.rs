@@ -1,5 +1,7 @@
 use crate::ParseError::InvalidDomain;
-use crate::{Domain, InvalidAddressError, NameClass, ParseError, impl_parse, impl_parse_string};
+use crate::{
+    Domain, DomainRef, InvalidAddressError, NameClass, ParseError, impl_parse, impl_parse_string,
+};
 use alloc::string::String;
 
 impl Domain {
@@ -8,10 +10,10 @@ impl Domain {
     /// Parses a [Domain] from the `text`.
     ///
     /// # Notes
-    /// - Dot-separated ASCII labels. (see [`Domain::is_valid_name`])
+    /// - Dot-separated ASCII labels. (see [`DomainRef::is_valid_name`])
     /// - The name is normalized to lowercase.
     pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
-        match Self::classify_name(text) {
+        match DomainRef::classify_name(text) {
             NameClass::Invalid => Err(InvalidDomain),
             class => {
                 let name: &str = unsafe { core::str::from_utf8_unchecked(text) };
@@ -35,7 +37,7 @@ impl Domain {
     ///
     /// Returns the unmodified `text` if the prefix is not a valid domain name.
     pub(crate) fn parse_string_prefix(text: String, len: usize) -> Result<Self, String> {
-        match Self::classify_name(&text.as_bytes()[..len]) {
+        match DomainRef::classify_name(&text.as_bytes()[..len]) {
             NameClass::Invalid => Err(text),
             class => {
                 let mut text: String = text;

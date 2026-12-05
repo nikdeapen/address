@@ -1,14 +1,18 @@
-use crate::{Authority, AuthorityRef, ConversionError, Endpoint, EndpointRef};
+#[cfg(feature = "alloc")]
+use crate::{Authority, Endpoint};
+use crate::{AuthorityRef, ConversionError, EndpointRef};
 
 impl<'a> EndpointRef<'a> {
     //! Conversions
 
     /// Converts the endpoint reference to an endpoint.
+    #[cfg(feature = "alloc")]
     pub fn to_endpoint(self) -> Endpoint {
         Endpoint::new(self.domain().to_domain(), self.port())
     }
 
     /// Converts the endpoint reference to an authority.
+    #[cfg(feature = "alloc")]
     pub fn to_authority(self) -> Authority {
         Authority::new(self.domain().to_host(), self.port())
     }
@@ -19,6 +23,7 @@ impl<'a> EndpointRef<'a> {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl<'a> From<&'a Endpoint> for EndpointRef<'a> {
     fn from(endpoint: &'a Endpoint) -> Self {
         endpoint.to_ref()
