@@ -11,7 +11,6 @@ This document lists the planned work that is not started yet.
 - Add a CI job that tests with the minimal dependency versions.
 - Add a `cargo semver-checks` CI job after 1.0.
 - Add a `CHANGELOG.md` file.
-- Tag the releases in git.
 
 ## Addresses
 
@@ -19,6 +18,7 @@ This document lists the planned work that is not started yet.
 - Add the IP predicates that mirror `std`. (`is_loopback`, `is_private`, ...)
 - Add `idna` support to the `Host`, `Endpoint`, and `Authority` types.
 - Add DNS support via implementing `std::net::ToSocketAddrs` as well as async support.
+- Make `DomainRef::new_unchecked` & the `to_ref` fns `const`.
 
 ## Parse
 
