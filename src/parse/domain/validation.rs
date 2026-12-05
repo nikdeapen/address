@@ -148,6 +148,8 @@ impl Domain {
     /// - A name is ASCII, so it is always valid UTF-8.
     /// - Unicode must first be converted to its A-label form.
     ///     - See [RFC 5890](https://www.rfc-editor.org/rfc/rfc5890).
+    /// - An `xn--` label is not decoded, so `xn--a.example` is valid with invalid punycode.
+    ///     - The `parse_unicode` & `to_unicode` fns of the `idna` feature do decode it.
     ///
     /// # Divergences
     /// - Case is canonicalized rather than matched case-insensitively.
@@ -257,6 +259,7 @@ mod tests {
             ("a.a", true, true),
             ("a.a.a", true, true),
             ("a-a.a-a.a-a", true, true),
+            ("xn--a.example", true, true),
             ("a_a", true, true),
             ("_a._a.a", true, true),
             ("A_A.a", false, true),
