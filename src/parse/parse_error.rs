@@ -10,8 +10,8 @@ use core::fmt::{Display, Formatter};
 /// assert_eq!(error, ParseError::InvalidDomain);
 /// assert_eq!(error.to_string(), "invalid domain");
 /// ```
-#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 #[non_exhaustive]
+#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub enum ParseError {
     /// The domain is invalid.
     InvalidDomain,
