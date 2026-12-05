@@ -11,7 +11,8 @@ was written with.
 - The `Ref` types borrow from the input, so the text must reach them as a borrowed `&'de str`:
   domain names must already be lowercase, & the text cannot contain escape sequences. Escaped text
   fails with `invalid type: string ..., expected a borrowed ... string`; use the owned type for it.
-- A byte string that is valid UTF-8 is accepted as a string.
+- A byte string that is valid UTF-8 is accepted as a string, except by `IPAddress`: it reads a byte
+  string as its binary form in every format, since 4 or 16 bytes can spell an address.
 - An IPv6 zone is not accepted: `"[fe80::1%1]:80"` fails to read.
 
 ## Binary Formats
@@ -33,6 +34,10 @@ was written with.
   too.
 - The two diverging types & their counterparts cannot read each other's bytes; the mismatch is a
   deserialization error, not a misread value.
+- A container that buffers its input, like a `flatten` or untagged one, reports a human-readable
+  format to its fields even when the format is binary. `IPAddress` & the owned types that write the
+  `Display` string are still read there. The other types with a binary form fail to read, as their
+  `std::net` counterparts do.
 
 ## Standard Library Compatibility
 

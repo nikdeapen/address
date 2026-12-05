@@ -15,16 +15,16 @@ use std::fmt::Debug;
 use std::net::{Ipv4Addr, Ipv6Addr, SocketAddrV4, SocketAddrV6};
 
 fuzz_target!(|data: &[u8]| {
-    check_owned::<IPAddress>(data);
-    check_owned::<IPv4Address>(data);
-    check_owned::<IPv6Address>(data);
-    check_owned::<SocketAddress>(data);
-    check_owned::<SocketAddressV4>(data);
-    check_owned::<SocketAddressV6>(data);
-    check_owned::<Domain>(data);
-    check_owned::<Endpoint>(data);
-    check_owned::<Host>(data);
-    check_owned::<Authority>(data);
+    check_owned::<IPAddress>(data, ip);
+    check_owned::<IPv4Address>(data, text);
+    check_owned::<IPv6Address>(data, text);
+    check_owned::<SocketAddress>(data, text);
+    check_owned::<SocketAddressV4>(data, text);
+    check_owned::<SocketAddressV6>(data, text);
+    check_owned::<Domain>(data, text);
+    check_owned::<Endpoint>(data, text);
+    check_owned::<Host>(data, text);
+    check_owned::<Authority>(data, text);
 
     check_ref::<DomainRef>(data);
     check_ref::<EndpointRef>(data);
@@ -36,6 +36,7 @@ fuzz_target!(|data: &[u8]| {
     check_binary_std::<SocketAddressV4, SocketAddrV4>(data);
     check_binary_std::<SocketAddressV6, SocketAddrV6>(data);
     check_binary_ip(data);
+    check_buffered_ip(data);
 
     check_binary_string::<Domain>(data);
     check_binary_string::<DomainRef>(data);
@@ -56,18 +57,30 @@ where
     T::deserialize(deserializer).ok()
 }
 
+/// Reads the `data` as a string by the rules of `parse`.
+fn text<T>(data: &[u8]) -> Option<T>
+where
+    T: for<'a> TryFrom<&'a str>,
+{
+    let text: &str = std::str::from_utf8(data).ok()?;
+    T::try_from(text).ok()
+}
+
 /// Checks that the owned type `T` reads the `data` as a string by the rules of `parse`.
 ///
-/// The `data` is read as bytes, as a borrowed string & as an owned string.
-fn check_owned<T>(data: &[u8])
+/// - The `data` is read as a borrowed string & as an owned string.
+/// - The `data` is read as bytes by the rules of the `bytes` fn.
+fn check_owned<T>(data: &[u8], bytes: fn(&[u8]) -> Option<T>)
 where
     T: for<'a> TryFrom<&'a str> + DeserializeOwned + Serialize + PartialEq + Debug,
 {
-    let text: Option<&str> = std::str::from_utf8(data).ok();
-    let expected: Option<T> = text.and_then(|text| T::try_from(text).ok());
+    let expected: Option<T> = text(data);
 
-    assert_eq!(read(BytesDeserializer::<ValueError>::new(data)), expected);
-    if let Some(text) = text {
+    assert_eq!(
+        read(BytesDeserializer::<ValueError>::new(data)),
+        bytes(data)
+    );
+    if let Ok(text) = std::str::from_utf8(data) {
         assert_eq!(read(StrDeserializer::<ValueError>::new(text)), expected);
         let text: String = String::from(text);
         assert_eq!(read(StringDeserializer::<ValueError>::new(text)), expected);
@@ -136,6 +149,28 @@ fn check_binary_ip(data: &[u8]) {
     let expected: Option<SocketAddress> =
         socket.and_then(|(bytes, port)| ip(bytes).map(|address| address.to_socket(port)));
     assert_eq!(postcard::from_bytes(data).ok(), expected);
+}
+
+/// A container that buffers its input, which reports a human-readable format to the value.
+#[derive(PartialEq, Debug, Serialize, Deserialize)]
+#[serde(untagged)]
+enum Buffered {
+    /// The buffered value.
+    Value(IPAddress),
+}
+
+/// Checks that the [IPAddress] of the `data` is read back from a container that buffers its input.
+///
+/// The format is CBOR, so the address is written in its binary form.
+fn check_buffered_ip(data: &[u8]) {
+    let addresses: [Option<IPAddress>; 2] = [ip(data), text(data)];
+    for address in addresses.into_iter().flatten() {
+        let mut bytes: Vec<u8> = Vec::default();
+        let written: bool = ciborium::into_writer(&Buffered::Value(address), &mut bytes).is_ok();
+        let result: Option<Buffered> = ciborium::from_reader(bytes.as_slice()).ok();
+        assert!(written);
+        assert_eq!(result, Some(Buffered::Value(address)));
+    }
 }
 
 /// Converts the `bytes` to an [IPAddress], which has 4 or 16 of them.
