@@ -1,12 +1,16 @@
-use crate::{Domain, Endpoint, EndpointRef};
+#[cfg(feature = "alloc")]
+use crate::Endpoint;
+use crate::{DomainRef, EndpointRef};
 use core::fmt::{Debug, Display, Formatter, Write};
 
+#[cfg(feature = "alloc")]
 impl Debug for Endpoint {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
+#[cfg(feature = "alloc")]
 impl Display for Endpoint {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(&self.to_ref(), f)
@@ -21,7 +25,7 @@ impl<'a> Debug for EndpointRef<'a> {
 
 impl<'a> Display for EndpointRef<'a> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
-        const MAX_LEN: usize = Domain::MAX_NAME_LEN + 1 + "65535".len();
+        const MAX_LEN: usize = DomainRef::MAX_NAME_LEN + 1 + "65535".len();
         if f.width().is_none() && f.precision().is_none() {
             write!(f, "{}:{}", self.domain(), self.port())
         } else {

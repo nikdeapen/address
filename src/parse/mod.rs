@@ -1,6 +1,8 @@
+#[cfg(feature = "alloc")]
 pub use invalid_address_error::*;
 pub use parse_error::*;
 
+#[cfg(feature = "alloc")]
 mod invalid_address_error;
 mod parse_error;
 

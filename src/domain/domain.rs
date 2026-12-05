@@ -3,7 +3,7 @@ use alloc::string::String;
 
 /// A domain name.
 ///
-/// The name is always valid & lowercase. (see [`Domain::is_valid_name`])
+/// The name is always valid & lowercase. (see [`DomainRef::is_valid_name`])
 ///
 /// # Examples
 /// ```
@@ -42,7 +42,7 @@ impl Domain {
     /// Creates a new [Domain].
     ///
     /// # Safety
-    /// The `name` must be valid and lowercase. See [`Domain::is_valid_name`].
+    /// The `name` must be valid and lowercase. See [`DomainRef::is_valid_name`].
     pub unsafe fn new_unchecked<S: Into<String>>(name: S) -> Self {
         let name: String = name.into();
 

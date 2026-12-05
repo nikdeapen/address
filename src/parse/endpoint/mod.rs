@@ -1,3 +1,4 @@
+#[cfg(feature = "alloc")]
 mod endpoint;
 mod endpoint_ref;
 

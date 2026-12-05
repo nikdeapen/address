@@ -1,4 +1,6 @@
-use crate::{Authority, AuthorityRef, ConversionError, SocketAddress, SocketAddressV6};
+#[cfg(feature = "alloc")]
+use crate::Authority;
+use crate::{AuthorityRef, ConversionError, SocketAddress, SocketAddressV6};
 
 impl SocketAddressV6 {
     //! Conversions
@@ -9,6 +11,7 @@ impl SocketAddressV6 {
     }
 
     /// Converts the IPv6 socket address to an authority.
+    #[cfg(feature = "alloc")]
     pub const fn to_authority(self) -> Authority {
         Authority::new(self.ip().to_host(), self.port())
     }

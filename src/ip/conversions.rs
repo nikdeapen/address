@@ -1,8 +1,7 @@
 use crate::ConversionError::{NotIPv4Address, NotIPv6Address};
-use crate::{
-    ConversionError, Host, HostRef, IPAddress, IPv4Address, IPv6Address, InvalidConversionError,
-    SocketAddress,
-};
+use crate::{ConversionError, HostRef, IPAddress, IPv4Address, IPv6Address, SocketAddress};
+#[cfg(feature = "alloc")]
+use crate::{Host, InvalidConversionError};
 
 impl IPAddress {
     //! Conversions
@@ -50,6 +49,7 @@ impl IPAddress {
     }
 
     /// Converts the address to a host.
+    #[cfg(feature = "alloc")]
     pub const fn to_host(self) -> Host {
         Host::IPAddress(self)
     }
@@ -72,6 +72,7 @@ impl From<IPv6Address> for IPAddress {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<Host> for IPAddress {
     type Error = InvalidConversionError<Host>;
 

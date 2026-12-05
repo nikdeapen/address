@@ -4,9 +4,10 @@
 #![cfg_attr(docsrs, doc(auto_cfg))]
 #![cfg_attr(not(test), no_std)]
 
-#[cfg(not(feature = "alloc"))]
-compile_error!("The `alloc` feature is required.");
+#[cfg(all(test, not(feature = "alloc")))]
+compile_error!("The tests need the `alloc` feature.");
 
+#[cfg(feature = "alloc")]
 extern crate alloc;
 
 #[cfg(feature = "std")]

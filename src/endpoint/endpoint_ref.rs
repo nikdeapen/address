@@ -1,4 +1,6 @@
-use crate::{DomainRef, Endpoint};
+use crate::DomainRef;
+#[cfg(feature = "alloc")]
+use crate::Endpoint;
 
 /// An [Endpoint] reference.
 ///
@@ -38,6 +40,7 @@ impl<'a> From<EndpointRef<'a>> for (DomainRef<'a>, u16) {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl<'a> PartialEq<Endpoint> for EndpointRef<'a> {
     fn eq(&self, other: &Endpoint) -> bool {
         *self == other.to_ref()

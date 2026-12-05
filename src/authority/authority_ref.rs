@@ -1,4 +1,6 @@
-use crate::{Authority, HostRef};
+#[cfg(feature = "alloc")]
+use crate::Authority;
+use crate::HostRef;
 
 /// An [Authority] reference.
 ///
@@ -38,6 +40,7 @@ impl<'a> From<AuthorityRef<'a>> for (HostRef<'a>, u16) {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl<'a> PartialEq<Authority> for AuthorityRef<'a> {
     fn eq(&self, other: &Authority) -> bool {
         *self == other.to_ref()

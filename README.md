@@ -27,10 +27,14 @@ The crate is `no_std`. The following features select what it builds on:
 
 - `std`: Turns on `alloc`, the `std::net::ToSocketAddrs` impls & the `std` features of the optional
   dependencies. (default)
-- `alloc`: Builds on `alloc`, which the owned types need. It is required for now.
+- `alloc`: Adds the owned `Domain`, `Endpoint`, `Host` & `Authority` types & the fns that return
+  them. The `idna` feature turns it on.
+
+Without these features the crate does not allocate. It has the IP address, socket address & `Ref`
+types:
 
 ```toml
-address = { version = "0.27.0", default-features = false, features = ["alloc"] }
+address = { version = "0.27.0", default-features = false }
 ```
 
 ## Rust Version

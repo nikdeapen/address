@@ -1,12 +1,16 @@
-use crate::{Host, HostRef};
+#[cfg(feature = "alloc")]
+use crate::Host;
+use crate::HostRef;
 use core::fmt::{Debug, Display, Formatter};
 
+#[cfg(feature = "alloc")]
 impl Debug for Host {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
+#[cfg(feature = "alloc")]
 impl Display for Host {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(&self.to_ref(), f)

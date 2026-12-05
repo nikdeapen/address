@@ -1,4 +1,5 @@
 /// Implements `Serialize` for an owned type that serializes as its `Display` string.
+#[cfg(feature = "alloc")]
 macro_rules! impl_serialize_display {
     ($ty:ident) => {
         impl ::serde::Serialize for crate::$ty {
@@ -27,6 +28,7 @@ macro_rules! impl_serialize_display_ref {
 }
 
 /// Implements `Deserialize` for an owned type that parses from a string.
+#[cfg(feature = "alloc")]
 macro_rules! impl_deserialize_string {
     ($ty:ident, $expecting:literal) => {
         impl<'de> ::serde::Deserialize<'de> for crate::$ty {
@@ -62,9 +64,11 @@ macro_rules! impl_deserialize_string_ref {
     };
 }
 
+#[cfg(feature = "alloc")]
 impl_serialize_display!(Authority);
 impl_serialize_display_ref!(AuthorityRef);
 
+#[cfg(feature = "alloc")]
 impl ::serde::Serialize for crate::Domain {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
@@ -83,9 +87,11 @@ impl<'a> ::serde::Serialize for crate::DomainRef<'a> {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl_serialize_display!(Endpoint);
 impl_serialize_display_ref!(EndpointRef);
 
+#[cfg(feature = "alloc")]
 impl ::serde::Serialize for crate::Host {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
@@ -107,15 +113,19 @@ impl<'a> ::serde::Serialize for crate::HostRef<'a> {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl_deserialize_string!(Authority, "an authority string");
 impl_deserialize_string_ref!(AuthorityRef, Authority, "a borrowed authority string");
 
+#[cfg(feature = "alloc")]
 impl_deserialize_string!(Domain, "a domain string");
 impl_deserialize_string_ref!(DomainRef, Domain, "a borrowed domain string");
 
+#[cfg(feature = "alloc")]
 impl_deserialize_string!(Endpoint, "an endpoint string");
 impl_deserialize_string_ref!(EndpointRef, Endpoint, "a borrowed endpoint string");
 
+#[cfg(feature = "alloc")]
 impl_deserialize_string!(Host, "a host string");
 impl_deserialize_string_ref!(HostRef, Host, "a borrowed host string");
 

@@ -1,7 +1,8 @@
 use crate::ConversionError::{NotSocketAddressV4, NotSocketAddressV6};
+#[cfg(feature = "alloc")]
+use crate::{Authority, InvalidConversionError};
 use crate::{
-    Authority, AuthorityRef, ConversionError, IPAddress, InvalidConversionError, SocketAddress,
-    SocketAddressV4, SocketAddressV6,
+    AuthorityRef, ConversionError, IPAddress, SocketAddress, SocketAddressV4, SocketAddressV6,
 };
 
 impl SocketAddress {
@@ -26,6 +27,7 @@ impl SocketAddress {
     }
 
     /// Converts the socket address to an authority.
+    #[cfg(feature = "alloc")]
     pub const fn to_authority(self) -> Authority {
         Authority::new(self.ip().to_host(), self.port())
     }
@@ -48,6 +50,7 @@ impl From<SocketAddressV6> for SocketAddress {
     }
 }
 
+#[cfg(feature = "alloc")]
 impl TryFrom<Authority> for SocketAddress {
     type Error = InvalidConversionError<Authority>;
 
