@@ -38,7 +38,7 @@ impl<'a> DomainRef<'a> {
     /// # Safety
     /// The `name` must be valid and lowercase. See [`Domain::is_valid_name`].
     pub unsafe fn new_unchecked(name: &'a str) -> Self {
-        debug_assert!(Domain::is_valid_name_str(name));
+        debug_assert!(Domain::is_valid_name(name));
 
         Self { name }
     }

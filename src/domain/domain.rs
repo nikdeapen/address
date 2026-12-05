@@ -45,7 +45,7 @@ impl Domain {
     pub unsafe fn new_unchecked<S: Into<String>>(name: S) -> Self {
         let name: String = name.into();
 
-        debug_assert!(Self::is_valid_name_str(name.as_str()));
+        debug_assert!(Self::is_valid_name(name.as_str()));
 
         Self { name }
     }
