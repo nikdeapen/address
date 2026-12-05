@@ -9,7 +9,6 @@ This document lists the planned work that is not started yet.
     - The `Ref` types use the validation fns on `Domain`, which need a home without `alloc`.
 - Add a CI job that tests with the minimal dependency versions.
 - Add a `cargo semver-checks` CI job after 1.0.
-- Add a `CHANGELOG.md` file.
 
 ## Addresses
 
