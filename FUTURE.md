@@ -8,7 +8,7 @@ This document lists the planned work that is not started yet.
 
 ## Addresses
 
-- Add async DNS support.
+- Add async DNS support after 1.0.
 
 ## Parse
 
