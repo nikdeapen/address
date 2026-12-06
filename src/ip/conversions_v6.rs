@@ -74,9 +74,9 @@ impl TryFrom<IPAddress> for IPv6Address {
 #[cfg(test)]
 mod tests {
     use crate::ConversionError::{NotIPv4Address, NotIPv6Address};
-    use crate::{ConversionError, IPAddress, IPv4Address, IPv6Address, SocketAddressV6};
     #[cfg(feature = "alloc")]
-    use crate::{Host, HostRef};
+    use crate::Host;
+    use crate::{ConversionError, HostRef, IPAddress, IPv4Address, IPv6Address, SocketAddressV6};
 
     #[test]
     fn to_v4_compatible() {
@@ -179,11 +179,14 @@ mod tests {
     #[test]
     fn to_host() {
         let ip: IPv6Address = IPv6Address::LOCALHOST;
-
         let result: Host = ip.to_host();
         let expected: Host = Host::IPAddress(IPAddress::V6(IPv6Address::LOCALHOST));
         assert_eq!(result, expected);
+    }
 
+    #[test]
+    fn to_host_ref() {
+        let ip: IPv6Address = IPv6Address::LOCALHOST;
         let result: HostRef = ip.to_host_ref();
         let expected: HostRef = HostRef::IPAddress(IPAddress::V6(IPv6Address::LOCALHOST));
         assert_eq!(result, expected);

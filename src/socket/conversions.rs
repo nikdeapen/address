@@ -69,16 +69,12 @@ impl<'a> TryFrom<AuthorityRef<'a>> for SocketAddress {
 
 #[cfg(test)]
 mod tests {
+    use crate::ConversionError::{NotSocketAddress, NotSocketAddressV4, NotSocketAddressV6};
     #[cfg(feature = "alloc")]
-    use crate::ConversionError::NotSocketAddress;
-    use crate::ConversionError::{NotSocketAddressV4, NotSocketAddressV6};
-    #[cfg(feature = "alloc")]
+    use crate::{Authority, Domain, Host, InvalidConversionError};
     use crate::{
-        Authority, AuthorityRef, Domain, DomainRef, Host, HostRef, InvalidConversionError,
-    };
-    use crate::{
-        ConversionError, IPAddress, IPv4Address, IPv6Address, SocketAddress, SocketAddressV4,
-        SocketAddressV6,
+        AuthorityRef, ConversionError, DomainRef, HostRef, IPAddress, IPv4Address, IPv6Address,
+        SocketAddress, SocketAddressV4, SocketAddressV6,
     };
 
     #[test]
@@ -117,7 +113,11 @@ mod tests {
         let expected: Authority =
             Authority::new(Host::IPAddress(IPAddress::V4(IPv4Address::LOCALHOST)), 80);
         assert_eq!(result, expected);
+    }
 
+    #[test]
+    fn to_authority_ref() {
+        let socket: SocketAddress = SocketAddress::new(IPAddress::V4(IPv4Address::LOCALHOST), 80);
         let result: AuthorityRef = socket.to_authority_ref();
         let expected: AuthorityRef = AuthorityRef::new(
             HostRef::IPAddress(IPAddress::V4(IPv4Address::LOCALHOST)),
@@ -137,9 +137,20 @@ mod tests {
         assert_eq!(result, expected);
     }
 
-    #[cfg(feature = "alloc")]
     #[test]
     fn try_from() {
+        let expected: SocketAddress = IPv4Address::LOCALHOST.to_ip().to_socket(80);
+
+        let authority: AuthorityRef = IPv4Address::LOCALHOST.to_host_ref().to_authority_ref(80);
+        assert_eq!(SocketAddress::try_from(authority), Ok(expected));
+
+        let authority: AuthorityRef = DomainRef::LOCALHOST.to_host_ref().to_authority_ref(80);
+        assert_eq!(SocketAddress::try_from(authority), Err(NotSocketAddress));
+    }
+
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn try_from_owned() {
         let expected: SocketAddress = IPv4Address::LOCALHOST.to_ip().to_socket(80);
 
         let authority: Authority = IPv4Address::LOCALHOST.to_host().into_authority(80);
@@ -150,11 +161,5 @@ mod tests {
             SocketAddress::try_from(authority.clone()),
             Err(InvalidConversionError::new(authority, NotSocketAddress))
         );
-
-        let authority: AuthorityRef = IPv4Address::LOCALHOST.to_host_ref().to_authority_ref(80);
-        assert_eq!(SocketAddress::try_from(authority), Ok(expected));
-
-        let authority: AuthorityRef = DomainRef::LOCALHOST.to_host_ref().to_authority_ref(80);
-        assert_eq!(SocketAddress::try_from(authority), Err(NotSocketAddress));
     }
 }

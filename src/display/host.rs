@@ -32,101 +32,75 @@ impl<'a> Display for HostRef<'a> {
     }
 }
 
-#[cfg(all(test, feature = "alloc"))]
+#[cfg(test)]
 mod tests {
-    use crate::{Domain, Host, IPv4Address, IPv6Address};
+    #[cfg(feature = "alloc")]
+    use crate::{Domain, Host};
+    use crate::{DomainRef, HostRef, IPv4Address, IPv6Address};
+    use core::fmt::{Debug, Display};
 
-    #[test]
-    fn display() {
-        let domain: Host = Domain::localhost().into_host();
-        let v4: Host = IPv4Address::LOCALHOST.to_host();
-        let v6: Host = IPv6Address::LOCALHOST.to_host();
-        let test_cases: &[(&str, String, String, &str)] = &[
-            (
-                "domain {}",
-                format!("{}", domain),
-                format!("{}", domain.to_ref()),
-                "localhost",
-            ),
-            (
-                "domain {:>12}",
-                format!("{:>12}", domain),
-                format!("{:>12}", domain.to_ref()),
-                "   localhost",
-            ),
-            (
-                "domain {:.5}",
-                format!("{:.5}", domain),
-                format!("{:.5}", domain.to_ref()),
-                "local",
-            ),
-            (
-                "v4 {}",
-                format!("{}", v4),
-                format!("{}", v4.to_ref()),
-                "127.0.0.1",
-            ),
-            (
-                "v4 {:>12}",
-                format!("{:>12}", v4),
-                format!("{:>12}", v4.to_ref()),
-                "   127.0.0.1",
-            ),
-            (
-                "v6 {}",
-                format!("{}", v6),
-                format!("{}", v6.to_ref()),
-                "::1",
-            ),
-            (
-                "v6 {:>12}",
-                format!("{:>12}", v6),
-                format!("{:>12}", v6.to_ref()),
-                "         ::1",
-            ),
+    /// Asserts the `Display` output of the hosts, which must be `localhost`, `127.0.0.1` & `::1`.
+    fn assert_display<T: Display>(domain: T, v4: T, v6: T) {
+        let test_cases: &[(&str, String, &str)] = &[
+            ("domain {}", format!("{}", domain), "localhost"),
+            ("domain {:>12}", format!("{:>12}", domain), "   localhost"),
+            ("domain {:.5}", format!("{:.5}", domain), "local"),
+            ("v4 {}", format!("{}", v4), "127.0.0.1"),
+            ("v4 {:>12}", format!("{:>12}", v4), "   127.0.0.1"),
+            ("v6 {}", format!("{}", v6), "::1"),
+            ("v6 {:>12}", format!("{:>12}", v6), "         ::1"),
         ];
 
-        for (case, owned, host, expected) in test_cases {
-            assert_eq!(owned, expected, "owned case={}", case);
-            assert_eq!(host, expected, "ref case={}", case);
+        for (case, result, expected) in test_cases {
+            assert_eq!(result, expected, "case={}", case);
+        }
+    }
+
+    /// Asserts the `Debug` output of the hosts, which must be `localhost`, `127.0.0.1` & `::1`.
+    fn assert_debug<T: Debug>(domain: T, v4: T, v6: T) {
+        let test_cases: &[(&str, String, &str)] = &[
+            ("domain {:?}", format!("{:?}", domain), "localhost"),
+            ("domain {:>12?}", format!("{:>12?}", domain), "   localhost"),
+            ("v4 {:?}", format!("{:?}", v4), "127.0.0.1"),
+            ("v6 {:?}", format!("{:?}", v6), "::1"),
+        ];
+
+        for (case, result, expected) in test_cases {
+            assert_eq!(result, expected, "case={}", case);
         }
     }
 
     #[test]
-    fn debug() {
+    fn display() {
+        let domain: HostRef = DomainRef::LOCALHOST.to_host_ref();
+        let v4: HostRef = IPv4Address::LOCALHOST.to_host_ref();
+        let v6: HostRef = IPv6Address::LOCALHOST.to_host_ref();
+        assert_display(domain, v4, v6);
+    }
+
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn display_owned() {
         let domain: Host = Domain::localhost().into_host();
         let v4: Host = IPv4Address::LOCALHOST.to_host();
         let v6: Host = IPv6Address::LOCALHOST.to_host();
-        let test_cases: &[(&str, String, String, &str)] = &[
-            (
-                "domain {:?}",
-                format!("{:?}", domain),
-                format!("{:?}", domain.to_ref()),
-                "localhost",
-            ),
-            (
-                "domain {:>12?}",
-                format!("{:>12?}", domain),
-                format!("{:>12?}", domain.to_ref()),
-                "   localhost",
-            ),
-            (
-                "v4 {:?}",
-                format!("{:?}", v4),
-                format!("{:?}", v4.to_ref()),
-                "127.0.0.1",
-            ),
-            (
-                "v6 {:?}",
-                format!("{:?}", v6),
-                format!("{:?}", v6.to_ref()),
-                "::1",
-            ),
-        ];
+        assert_display(domain, v4, v6);
+    }
 
-        for (case, owned, host, expected) in test_cases {
-            assert_eq!(owned, expected, "owned case={}", case);
-            assert_eq!(host, expected, "ref case={}", case);
-        }
+    #[test]
+    fn debug() {
+        let domain: HostRef = DomainRef::LOCALHOST.to_host_ref();
+        let v4: HostRef = IPv4Address::LOCALHOST.to_host_ref();
+        let v6: HostRef = IPv6Address::LOCALHOST.to_host_ref();
+        assert_debug(domain, v4, v6);
+    }
+
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn debug_owned() {
+        let domain: Host = Domain::localhost().into_host();
+        let v4: Host = IPv4Address::LOCALHOST.to_host();
+        let v6: Host = IPv6Address::LOCALHOST.to_host();
+        assert_debug(domain, v4, v6);
     }
 }

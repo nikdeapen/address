@@ -34,8 +34,10 @@ impl TryFrom<SocketAddress> for SocketAddressV6 {
 mod tests {
     use crate::ConversionError::NotSocketAddressV6;
     #[cfg(feature = "alloc")]
-    use crate::{Authority, AuthorityRef, Host, HostRef};
-    use crate::{IPAddress, IPv4Address, IPv6Address, SocketAddress, SocketAddressV6};
+    use crate::{Authority, Host};
+    use crate::{
+        AuthorityRef, HostRef, IPAddress, IPv4Address, IPv6Address, SocketAddress, SocketAddressV6,
+    };
 
     #[test]
     fn to_socket() {
@@ -53,7 +55,11 @@ mod tests {
         let expected: Authority =
             Authority::new(Host::IPAddress(IPAddress::V6(IPv6Address::LOCALHOST)), 80);
         assert_eq!(result, expected);
+    }
 
+    #[test]
+    fn to_authority_ref() {
+        let socket: SocketAddressV6 = IPv6Address::LOCALHOST.to_socket(80);
         let result: AuthorityRef = socket.to_authority_ref();
         let expected: AuthorityRef = AuthorityRef::new(
             HostRef::IPAddress(IPAddress::V6(IPv6Address::LOCALHOST)),
