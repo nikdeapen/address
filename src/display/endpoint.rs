@@ -17,13 +17,13 @@ impl Display for Endpoint {
     }
 }
 
-impl<'a> Debug for EndpointRef<'a> {
+impl Debug for EndpointRef<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
-impl<'a> Display for EndpointRef<'a> {
+impl Display for EndpointRef<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         const MAX_LEN: usize = DomainRef::MAX_NAME_LEN + 1 + "65535".len();
         if f.width().is_none() && f.precision().is_none() {
@@ -47,7 +47,7 @@ struct Cursor<'a> {
     len: usize,
 }
 
-impl<'a> Write for Cursor<'a> {
+impl Write for Cursor<'_> {
     fn write_str(&mut self, s: &str) -> core::fmt::Result {
         let end: usize = self.len + s.len();
         self.bytes
@@ -70,51 +70,43 @@ mod tests {
     /// Asserts the `Display` output of the `endpoint`, which must be `example.com:443`.
     fn assert_display<T: Display>(endpoint: T) {
         let test_cases: &[(&str, String, &str)] = &[
-            ("{}", format!("{}", endpoint), "example.com:443"),
-            ("{:19}", format!("{:19}", endpoint), "example.com:443    "),
-            ("{:>19}", format!("{:>19}", endpoint), "    example.com:443"),
-            ("{:^19}", format!("{:^19}", endpoint), "  example.com:443  "),
-            (
-                "{:*<19}",
-                format!("{:*<19}", endpoint),
-                "example.com:443****",
-            ),
-            ("{:1}", format!("{:1}", endpoint), "example.com:443"),
-            ("{:.7}", format!("{:.7}", endpoint), "example"),
-            ("{:.13}", format!("{:.13}", endpoint), "example.com:4"),
-            ("{:>9.7}", format!("{:>9.7}", endpoint), "  example"),
+            ("{}", format!("{endpoint}"), "example.com:443"),
+            ("{:19}", format!("{endpoint:19}"), "example.com:443    "),
+            ("{:>19}", format!("{endpoint:>19}"), "    example.com:443"),
+            ("{:^19}", format!("{endpoint:^19}"), "  example.com:443  "),
+            ("{:*<19}", format!("{endpoint:*<19}"), "example.com:443****"),
+            ("{:1}", format!("{endpoint:1}"), "example.com:443"),
+            ("{:.7}", format!("{endpoint:.7}"), "example"),
+            ("{:.13}", format!("{endpoint:.13}"), "example.com:4"),
+            ("{:>9.7}", format!("{endpoint:>9.7}"), "  example"),
         ];
 
         for (spec, result, expected) in test_cases {
-            assert_eq!(result, expected, "spec={}", spec);
+            assert_eq!(result, expected, "spec={spec}");
         }
     }
 
     /// Asserts the `Display` output of the `endpoint`, which must be the `name` & the maximum port.
     fn assert_display_max_len<T: Display>(endpoint: T, name: &str) {
-        let expected: String = format!("{}:65535", name);
-        assert_eq!(format!("{}", endpoint), expected);
-        assert_eq!(format!("{:1}", endpoint), expected);
-        assert_eq!(format!("{:.300}", endpoint), expected);
+        let expected: String = format!("{name}:65535");
+        assert_eq!(format!("{endpoint}"), expected);
+        assert_eq!(format!("{endpoint:1}"), expected);
+        assert_eq!(format!("{endpoint:.300}"), expected);
 
         let padded: String = format!("{}{}", " ".repeat(300 - expected.len()), expected);
-        assert_eq!(format!("{:>300}", endpoint), padded);
+        assert_eq!(format!("{endpoint:>300}"), padded);
     }
 
     /// Asserts the `Debug` output of the `endpoint`, which must be `example.com:443`.
     fn assert_debug<T: Debug>(endpoint: T) {
         let test_cases: &[(&str, String, &str)] = &[
-            ("{:?}", format!("{:?}", endpoint), "example.com:443"),
-            ("{:#?}", format!("{:#?}", endpoint), "example.com:443"),
-            (
-                "{:>19?}",
-                format!("{:>19?}", endpoint),
-                "    example.com:443",
-            ),
+            ("{:?}", format!("{endpoint:?}"), "example.com:443"),
+            ("{:#?}", format!("{endpoint:#?}"), "example.com:443"),
+            ("{:>19?}", format!("{endpoint:>19?}"), "    example.com:443"),
         ];
 
         for (spec, result, expected) in test_cases {
-            assert_eq!(result, expected, "spec={}", spec);
+            assert_eq!(result, expected, "spec={spec}");
         }
     }
 

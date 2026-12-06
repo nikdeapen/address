@@ -1,5 +1,5 @@
-use crate::ParseError::InvalidIPAddress;
-use crate::{IPAddress, ParseError, impl_parse};
+use crate::Error::InvalidIPAddress;
+use crate::{Error, IPAddress, impl_parse};
 use core::net::IpAddr;
 use core::str::FromStr;
 
@@ -13,7 +13,7 @@ impl IPAddress {
     /// - The embedded IPv4 form is accepted. (`::ffff:1.2.3.4`)
     /// - Brackets are not accepted; see [SocketAddress](crate::SocketAddress).
     /// - An IPv6 zone is not accepted. (`fe80::1%1` is invalid)
-    pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &[u8]) -> Result<Self, Error> {
         const MAX_STR_LEN: usize = "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255".len();
         if text.len() > MAX_STR_LEN || !text.is_ascii() {
             return Err(InvalidIPAddress);
@@ -27,11 +27,11 @@ impl_parse!(IPAddress);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::InvalidIPAddress;
-    use crate::{IPAddress, IPv4Address, IPv6Address, ParseError};
+    use crate::Error::InvalidIPAddress;
+    use crate::{Error, IPAddress, IPv4Address, IPv6Address};
     use std::str::FromStr;
 
-    type TestCase<'a> = (&'a [u8], Result<IPAddress, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<IPAddress, Error>);
     const MAX_STR_LEN: usize = "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255".len();
 
     #[test]
@@ -59,18 +59,18 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<IPAddress, ParseError> = IPAddress::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<IPAddress, Error> = IPAddress::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<IPAddress, ParseError> = IPAddress::from_str(text);
-            assert_eq!(result, *expected, "from_str input={}", text);
+            let result: Result<IPAddress, Error> = IPAddress::from_str(text);
+            assert_eq!(result, *expected, "from_str input={text}");
 
-            let result: Result<IPAddress, ParseError> = IPAddress::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<IPAddress, Error> = IPAddress::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
         }
     }
 
@@ -86,7 +86,7 @@ mod tests {
 
         for input in canonical {
             let value: IPAddress = input.parse().unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 }

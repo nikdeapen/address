@@ -67,13 +67,13 @@ mod tests {
     {
         let json: String = serde_json::to_string(&value).unwrap();
         let std_json: String = serde_json::to_string(&std).unwrap();
-        assert_eq!(json, std_json, "value={:?}", value);
+        assert_eq!(json, std_json, "value={value:?}");
 
         let parsed: T = serde_json::from_str(std_json.as_str()).unwrap();
-        assert_eq!(parsed, value, "value={:?}", value);
+        assert_eq!(parsed, value, "value={value:?}");
 
         let parsed: S = serde_json::from_str(json.as_str()).unwrap();
-        assert_eq!(parsed, std, "value={:?}", value);
+        assert_eq!(parsed, std, "value={value:?}");
     }
 
     #[test]
@@ -120,7 +120,7 @@ mod tests {
         ];
 
         for (bytes, expected, label) in test_cases {
-            assert_eq!(bytes.len(), *expected, "type={}", label);
+            assert_eq!(bytes.len(), *expected, "type={label}");
         }
     }
 

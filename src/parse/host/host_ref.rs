@@ -1,5 +1,5 @@
-use crate::ParseError::InvalidHost;
-use crate::{DomainRef, HostRef, IPAddress, ParseError, impl_parse_ref};
+use crate::Error::InvalidHost;
+use crate::{DomainRef, Error, HostRef, IPAddress, impl_parse_ref};
 
 impl<'a> HostRef<'a> {
     //! Parse
@@ -9,7 +9,7 @@ impl<'a> HostRef<'a> {
     /// # Notes
     /// - IP addresses must be unbracketed: `::1`, not `[::1]`.
     /// - A domain must already be lowercase; use [Host](crate::Host) for normalization.
-    pub fn parse(text: &'a [u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &'a [u8]) -> Result<Self, Error> {
         if let Ok(ip) = IPAddress::parse(text) {
             Ok(ip.to_host_ref())
         } else if let Ok(domain) = DomainRef::parse(text) {
@@ -24,10 +24,10 @@ impl_parse_ref!(HostRef);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::InvalidHost;
-    use crate::{DomainRef, HostRef, IPv4Address, IPv6Address, ParseError};
+    use crate::Error::InvalidHost;
+    use crate::{DomainRef, Error, HostRef, IPv4Address, IPv6Address};
 
-    type TestCase<'a> = (&'a [u8], Result<HostRef<'a>, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<HostRef<'a>, Error>);
 
     fn host(name: &'static str) -> HostRef<'static> {
         DomainRef::try_from(name).unwrap().to_host_ref()
@@ -57,15 +57,15 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<HostRef, ParseError> = HostRef::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<HostRef, Error> = HostRef::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<HostRef, ParseError> = HostRef::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<HostRef, Error> = HostRef::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
         }
     }
 
@@ -82,7 +82,7 @@ mod tests {
 
         for input in canonical {
             let value: HostRef = HostRef::try_from(*input).unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 }

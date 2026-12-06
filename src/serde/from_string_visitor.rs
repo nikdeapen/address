@@ -26,7 +26,7 @@ impl<T> FromStringVisitor<T> {
     }
 }
 
-impl<'de, T> Visitor<'de> for FromStringVisitor<T>
+impl<T> Visitor<'_> for FromStringVisitor<T>
 where
     T: FromStr + TryFrom<String>,
     <T as FromStr>::Err: Display,
@@ -79,17 +79,17 @@ mod tests {
     use crate::serde::FromStringVisitor;
     use serde::Deserializer;
     use serde::de::Visitor;
-    use serde::de::value::{BytesDeserializer, Error as ValueError};
+    use serde::de::value::{BytesDeserializer, Error as DeError};
 
     #[test]
     fn visit_bytes() {
         let visitor: FromStringVisitor<Domain> = FromStringVisitor::new("a domain string");
-        let deserializer: BytesDeserializer<ValueError> = BytesDeserializer::new(b"LocalHost");
+        let deserializer: BytesDeserializer<DeError> = BytesDeserializer::new(b"LocalHost");
         let result: Domain = deserializer.deserialize_string(visitor).unwrap();
         assert_eq!(result.name(), "localhost");
 
         let visitor: FromStringVisitor<Domain> = FromStringVisitor::new("a domain string");
-        let deserializer: BytesDeserializer<ValueError> = BytesDeserializer::new(b"\xFF");
+        let deserializer: BytesDeserializer<DeError> = BytesDeserializer::new(b"\xFF");
         assert!(deserializer.deserialize_string(visitor).is_err());
     }
 
@@ -97,18 +97,18 @@ mod tests {
     fn visit_byte_buf() {
         let visitor: FromStringVisitor<Domain> = FromStringVisitor::new("a domain string");
         let result: Domain = visitor
-            .visit_byte_buf::<ValueError>(Vec::from("LocalHost"))
+            .visit_byte_buf::<DeError>(Vec::from("LocalHost"))
             .unwrap();
         assert_eq!(result.name(), "localhost");
 
         let visitor: FromStringVisitor<Domain> = FromStringVisitor::new("a domain string");
         assert!(
             visitor
-                .visit_byte_buf::<ValueError>(Vec::from("Local!Host"))
+                .visit_byte_buf::<DeError>(Vec::from("Local!Host"))
                 .is_err()
         );
 
         let visitor: FromStringVisitor<Domain> = FromStringVisitor::new("a domain string");
-        assert!(visitor.visit_byte_buf::<ValueError>(vec![0xFF]).is_err());
+        assert!(visitor.visit_byte_buf::<DeError>(vec![0xFF]).is_err());
     }
 }

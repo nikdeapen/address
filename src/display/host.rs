@@ -17,13 +17,13 @@ impl Display for Host {
     }
 }
 
-impl<'a> Debug for HostRef<'a> {
+impl Debug for HostRef<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
-impl<'a> Display for HostRef<'a> {
+impl Display for HostRef<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match self {
             Self::Domain(domain) => Display::fmt(domain, f),
@@ -42,31 +42,31 @@ mod tests {
     /// Asserts the `Display` output of the hosts, which must be `localhost`, `127.0.0.1` & `::1`.
     fn assert_display<T: Display>(domain: T, v4: T, v6: T) {
         let test_cases: &[(&str, String, &str)] = &[
-            ("domain {}", format!("{}", domain), "localhost"),
-            ("domain {:>12}", format!("{:>12}", domain), "   localhost"),
-            ("domain {:.5}", format!("{:.5}", domain), "local"),
-            ("v4 {}", format!("{}", v4), "127.0.0.1"),
-            ("v4 {:>12}", format!("{:>12}", v4), "   127.0.0.1"),
-            ("v6 {}", format!("{}", v6), "::1"),
-            ("v6 {:>12}", format!("{:>12}", v6), "         ::1"),
+            ("domain {}", format!("{domain}"), "localhost"),
+            ("domain {:>12}", format!("{domain:>12}"), "   localhost"),
+            ("domain {:.5}", format!("{domain:.5}"), "local"),
+            ("v4 {}", format!("{v4}"), "127.0.0.1"),
+            ("v4 {:>12}", format!("{v4:>12}"), "   127.0.0.1"),
+            ("v6 {}", format!("{v6}"), "::1"),
+            ("v6 {:>12}", format!("{v6:>12}"), "         ::1"),
         ];
 
         for (case, result, expected) in test_cases {
-            assert_eq!(result, expected, "case={}", case);
+            assert_eq!(result, expected, "case={case}");
         }
     }
 
     /// Asserts the `Debug` output of the hosts, which must be `localhost`, `127.0.0.1` & `::1`.
     fn assert_debug<T: Debug>(domain: T, v4: T, v6: T) {
         let test_cases: &[(&str, String, &str)] = &[
-            ("domain {:?}", format!("{:?}", domain), "localhost"),
-            ("domain {:>12?}", format!("{:>12?}", domain), "   localhost"),
-            ("v4 {:?}", format!("{:?}", v4), "127.0.0.1"),
-            ("v6 {:?}", format!("{:?}", v6), "::1"),
+            ("domain {:?}", format!("{domain:?}"), "localhost"),
+            ("domain {:>12?}", format!("{domain:>12?}"), "   localhost"),
+            ("v4 {:?}", format!("{v4:?}"), "127.0.0.1"),
+            ("v6 {:?}", format!("{v6:?}"), "::1"),
         ];
 
         for (case, result, expected) in test_cases {
-            assert_eq!(result, expected, "case={}", case);
+            assert_eq!(result, expected, "case={case}");
         }
     }
 

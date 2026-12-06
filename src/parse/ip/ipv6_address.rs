@@ -1,5 +1,5 @@
-use crate::ParseError::InvalidIPv6Address;
-use crate::{IPv6Address, ParseError, impl_parse};
+use crate::Error::InvalidIPv6Address;
+use crate::{Error, IPv6Address, impl_parse};
 use core::net::Ipv6Addr;
 use core::str::FromStr;
 
@@ -12,7 +12,7 @@ impl IPv6Address {
     /// - The embedded IPv4 form is accepted. (`::ffff:1.2.3.4`)
     /// - Brackets are not accepted; see [SocketAddressV6](crate::SocketAddressV6).
     /// - A zone is not accepted. (`fe80::1%1` is invalid)
-    pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &[u8]) -> Result<Self, Error> {
         const MAX_STR_LEN: usize = "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255".len();
         if text.len() > MAX_STR_LEN || !text.is_ascii() {
             return Err(InvalidIPv6Address);
@@ -23,7 +23,7 @@ impl IPv6Address {
             .into())
     }
 
-    pub(crate) fn parse_bracketed(text: &[u8]) -> Result<Self, ParseError> {
+    pub(crate) fn parse_bracketed(text: &[u8]) -> Result<Self, Error> {
         let text: &[u8] = text
             .strip_prefix(b"[")
             .and_then(|text| text.strip_suffix(b"]"))
@@ -36,11 +36,11 @@ impl_parse!(IPv6Address);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::InvalidIPv6Address;
-    use crate::{IPv6Address, ParseError};
+    use crate::Error::InvalidIPv6Address;
+    use crate::{Error, IPv6Address};
     use std::str::FromStr;
 
-    type TestCase<'a> = (&'a [u8], Result<IPv6Address, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<IPv6Address, Error>);
     const MAX_STR_LEN: usize = "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255".len();
 
     #[test]
@@ -72,24 +72,24 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<IPv6Address, ParseError> = IPv6Address::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<IPv6Address, Error> = IPv6Address::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<IPv6Address, ParseError> = IPv6Address::from_str(text);
-            assert_eq!(result, *expected, "from_str input={}", text);
+            let result: Result<IPv6Address, Error> = IPv6Address::from_str(text);
+            assert_eq!(result, *expected, "from_str input={text}");
 
-            let result: Result<IPv6Address, ParseError> = IPv6Address::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<IPv6Address, Error> = IPv6Address::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
         }
     }
 
     #[test]
     fn parse_bracketed() {
-        let test_cases: &[(&str, Result<IPv6Address, ParseError>)] = &[
+        let test_cases: &[(&str, Result<IPv6Address, Error>)] = &[
             ("[::1]", Ok(IPv6Address::LOCALHOST)),
             ("[::1%1]", Err(InvalidIPv6Address)),
             ("[::1%0]", Err(InvalidIPv6Address)),
@@ -103,9 +103,8 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<IPv6Address, ParseError> =
-                IPv6Address::parse_bracketed(input.as_bytes());
-            assert_eq!(result, *expected, "input={}", input);
+            let result: Result<IPv6Address, Error> = IPv6Address::parse_bracketed(input.as_bytes());
+            assert_eq!(result, *expected, "input={input}");
         }
     }
 
@@ -126,7 +125,7 @@ mod tests {
 
         for input in canonical {
             let value: IPv6Address = input.parse().unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 }

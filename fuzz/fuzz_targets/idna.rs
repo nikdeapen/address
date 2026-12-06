@@ -1,8 +1,6 @@
 #![no_main]
 
-use address::{
-    Authority, ConversionError, Domain, Endpoint, Host, IPAddress, ParseError, SocketAddress,
-};
+use address::{Authority, Domain, Endpoint, Error, Host, IPAddress, SocketAddress};
 use libfuzzer_sys::fuzz_target;
 use std::fmt::Debug;
 
@@ -25,10 +23,10 @@ fn a_labels(name: &str) -> impl Iterator<Item = &str> {
 }
 
 /// A fn that converts an address to its Unicode form.
-type ToUnicode<T> = fn(&T) -> Result<String, ConversionError>;
+type ToUnicode<T> = fn(&T) -> Result<String, Error>;
 
 /// A fn that parses an address from its Unicode form.
-type ParseUnicode<T> = fn(&str) -> Result<T, ParseError>;
+type ParseUnicode<T> = fn(&str) -> Result<T, Error>;
 
 /// Checks the `unicode` & the `ascii` address that were parsed from the same text.
 ///

@@ -8,10 +8,10 @@ where
     T: Serialize + DeserializeOwned + PartialEq + Debug,
 {
     let json: String = serde_json::to_string(&value).unwrap();
-    assert_eq!(json, expected, "value={:?}", value);
+    assert_eq!(json, expected, "value={value:?}");
 
     let parsed: T = serde_json::from_str(json.as_str()).unwrap();
-    assert_eq!(parsed, value, "value={:?}", value);
+    assert_eq!(parsed, value, "value={value:?}");
 }
 
 /// Asserts the `value` survives a postcard round trip & returns its encoded bytes.
@@ -22,7 +22,7 @@ where
     let bytes: Vec<u8> = postcard::to_allocvec(&value).unwrap();
 
     let parsed: T = postcard::from_bytes(bytes.as_slice()).unwrap();
-    assert_eq!(parsed, value, "value={:?}", value);
+    assert_eq!(parsed, value, "value={value:?}");
 
     bytes
 }

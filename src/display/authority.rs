@@ -17,13 +17,13 @@ impl Display for Authority {
     }
 }
 
-impl<'a> Debug for AuthorityRef<'a> {
+impl Debug for AuthorityRef<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
-impl<'a> Display for AuthorityRef<'a> {
+impl Display for AuthorityRef<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match self.host() {
             HostRef::Domain(domain) => Display::fmt(&EndpointRef::new(domain, self.port()), f),
@@ -44,26 +44,18 @@ mod tests {
     /// They must be `localhost:80`, `127.0.0.1:80` & `[::1]:80`.
     fn assert_display<T: Display>(domain: T, v4: T, v6: T) {
         let test_cases: &[(&str, String, &str)] = &[
-            ("domain {}", format!("{}", domain), "localhost:80"),
-            (
-                "domain {:>16}",
-                format!("{:>16}", domain),
-                "    localhost:80",
-            ),
-            (
-                "domain {:<16}",
-                format!("{:<16}", domain),
-                "localhost:80    ",
-            ),
-            ("domain {:.5}", format!("{:.5}", domain), "local"),
-            ("v4 {}", format!("{}", v4), "127.0.0.1:80"),
-            ("v4 {:>16}", format!("{:>16}", v4), "    127.0.0.1:80"),
-            ("v6 {}", format!("{}", v6), "[::1]:80"),
-            ("v6 {:>16}", format!("{:>16}", v6), "        [::1]:80"),
+            ("domain {}", format!("{domain}"), "localhost:80"),
+            ("domain {:>16}", format!("{domain:>16}"), "    localhost:80"),
+            ("domain {:<16}", format!("{domain:<16}"), "localhost:80    "),
+            ("domain {:.5}", format!("{domain:.5}"), "local"),
+            ("v4 {}", format!("{v4}"), "127.0.0.1:80"),
+            ("v4 {:>16}", format!("{v4:>16}"), "    127.0.0.1:80"),
+            ("v6 {}", format!("{v6}"), "[::1]:80"),
+            ("v6 {:>16}", format!("{v6:>16}"), "        [::1]:80"),
         ];
 
         for (case, result, expected) in test_cases {
-            assert_eq!(result, expected, "case={}", case);
+            assert_eq!(result, expected, "case={case}");
         }
     }
 
@@ -72,18 +64,18 @@ mod tests {
     /// They must be `localhost:80`, `127.0.0.1:80` & `[::1]:80`.
     fn assert_debug<T: Debug>(domain: T, v4: T, v6: T) {
         let test_cases: &[(&str, String, &str)] = &[
-            ("domain {:?}", format!("{:?}", domain), "localhost:80"),
+            ("domain {:?}", format!("{domain:?}"), "localhost:80"),
             (
                 "domain {:>16?}",
-                format!("{:>16?}", domain),
+                format!("{domain:>16?}"),
                 "    localhost:80",
             ),
-            ("v4 {:?}", format!("{:?}", v4), "127.0.0.1:80"),
-            ("v6 {:?}", format!("{:?}", v6), "[::1]:80"),
+            ("v4 {:?}", format!("{v4:?}"), "127.0.0.1:80"),
+            ("v6 {:?}", format!("{v6:?}"), "[::1]:80"),
         ];
 
         for (case, result, expected) in test_cases {
-            assert_eq!(result, expected, "case={}", case);
+            assert_eq!(result, expected, "case={case}");
         }
     }
 

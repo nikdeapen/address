@@ -1,5 +1,5 @@
-use crate::ParseError::InvalidSocketAddressV6;
-use crate::{IPv6Address, ParseError, SocketAddressV6, impl_parse, parse_port};
+use crate::Error::InvalidSocketAddressV6;
+use crate::{Error, IPv6Address, SocketAddressV6, impl_parse, parse_port};
 
 impl SocketAddressV6 {
     //! Parse
@@ -9,7 +9,7 @@ impl SocketAddressV6 {
     /// # Notes
     /// - The IPv6 address must be bracketed: `[::1]:80`.
     /// - An IPv6 zone is not accepted. (`[fe80::1%1]:80` is invalid)
-    pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &[u8]) -> Result<Self, Error> {
         let (ip, port): (&[u8], u16) = parse_port(text)?;
         if !ip.starts_with(b"[") {
             return Err(InvalidSocketAddressV6);
@@ -22,11 +22,11 @@ impl_parse!(SocketAddressV6);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::{InvalidIPv6Address, InvalidPort, InvalidSocketAddressV6};
-    use crate::{IPv6Address, ParseError, SocketAddressV6};
+    use crate::Error::{InvalidIPv6Address, InvalidPort, InvalidSocketAddressV6};
+    use crate::{Error, IPv6Address, SocketAddressV6};
     use std::str::FromStr;
 
-    type TestCase<'a> = (&'a [u8], Result<SocketAddressV6, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<SocketAddressV6, Error>);
 
     #[test]
     fn parse() {
@@ -52,18 +52,18 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<SocketAddressV6, ParseError> = SocketAddressV6::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<SocketAddressV6, Error> = SocketAddressV6::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<SocketAddressV6, ParseError> = SocketAddressV6::from_str(text);
-            assert_eq!(result, *expected, "from_str input={}", text);
+            let result: Result<SocketAddressV6, Error> = SocketAddressV6::from_str(text);
+            assert_eq!(result, *expected, "from_str input={text}");
 
-            let result: Result<SocketAddressV6, ParseError> = SocketAddressV6::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<SocketAddressV6, Error> = SocketAddressV6::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
         }
     }
 
@@ -78,7 +78,7 @@ mod tests {
 
         for input in canonical {
             let value: SocketAddressV6 = input.parse().unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 }

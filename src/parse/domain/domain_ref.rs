@@ -1,5 +1,5 @@
-use crate::ParseError::InvalidDomain;
-use crate::{DomainRef, ParseError, impl_parse_ref};
+use crate::Error::InvalidDomain;
+use crate::{DomainRef, Error, impl_parse_ref};
 
 impl<'a> DomainRef<'a> {
     //! Parse
@@ -9,7 +9,7 @@ impl<'a> DomainRef<'a> {
     /// # Notes
     /// - Dot-separated ASCII labels. (see [`Self::is_valid_name`])
     /// - The name must already be lowercase; use [Domain](crate::Domain) for normalization.
-    pub fn parse(text: &'a [u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &'a [u8]) -> Result<Self, Error> {
         if Self::is_valid_name(text) {
             let name: &str = unsafe { core::str::from_utf8_unchecked(text) };
             Ok(unsafe { Self::new_unchecked(name) })
@@ -23,10 +23,10 @@ impl_parse_ref!(DomainRef);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::InvalidDomain;
-    use crate::{DomainRef, ParseError};
+    use crate::Error::InvalidDomain;
+    use crate::{DomainRef, Error};
 
-    type TestCase<'a> = (&'a [u8], Result<DomainRef<'a>, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<DomainRef<'a>, Error>);
 
     fn domain(name: &'static str) -> DomainRef<'static> {
         DomainRef::try_from(name).unwrap()
@@ -55,15 +55,15 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<DomainRef, ParseError> = DomainRef::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<DomainRef, Error> = DomainRef::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<DomainRef, ParseError> = DomainRef::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<DomainRef, Error> = DomainRef::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
         }
     }
 
@@ -81,7 +81,7 @@ mod tests {
 
         for input in canonical {
             let value: DomainRef = DomainRef::try_from(*input).unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 }

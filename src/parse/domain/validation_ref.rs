@@ -1,6 +1,6 @@
 use crate::{DomainRef, NameClass};
 
-impl<'a> DomainRef<'a> {
+impl DomainRef<'_> {
     //! Label Validation
 
     /// The maximum length of a domain label.
@@ -59,7 +59,7 @@ impl<'a> DomainRef<'a> {
     }
 }
 
-impl<'a> DomainRef<'a> {
+impl DomainRef<'_> {
     //! Domain Validation
 
     /// The maximum length of a domain name.
@@ -211,10 +211,10 @@ mod tests {
 
         for (label, expected, expected_ignore_case) in test_cases {
             let result: bool = DomainRef::is_valid_label(label);
-            assert_eq!(result, *expected, "label={}", label);
+            assert_eq!(result, *expected, "label={label}");
 
             let result: bool = DomainRef::is_valid_label_ignore_case(label);
-            assert_eq!(result, *expected_ignore_case, "label={}", label);
+            assert_eq!(result, *expected_ignore_case, "label={label}");
         }
     }
 
@@ -243,7 +243,7 @@ mod tests {
         for (len, expected) in test_cases {
             let label: String = "a".repeat(*len);
             let result: bool = DomainRef::is_valid_label(label.as_str());
-            assert_eq!(result, *expected, "len={}", len);
+            assert_eq!(result, *expected, "len={len}");
         }
     }
 
@@ -269,10 +269,10 @@ mod tests {
 
         for (name, expected, expected_ignore_case) in test_cases {
             let result: bool = DomainRef::is_valid_name(name);
-            assert_eq!(result, *expected, "name={}", name);
+            assert_eq!(result, *expected, "name={name}");
 
             let result: bool = DomainRef::is_valid_name_ignore_case(name);
-            assert_eq!(result, *expected_ignore_case, "name={}", name);
+            assert_eq!(result, *expected_ignore_case, "name={name}");
         }
     }
 
@@ -292,7 +292,7 @@ mod tests {
 
         for (name, expected) in test_cases {
             let result: bool = DomainRef::is_valid_name(name);
-            assert_eq!(result, *expected, "name={}", name);
+            assert_eq!(result, *expected, "name={name}");
         }
     }
 
@@ -311,10 +311,10 @@ mod tests {
 
         for (name, expected, expected_ignore_case) in test_cases {
             let result: bool = DomainRef::is_valid_name(name);
-            assert_eq!(result, *expected, "name={}", name);
+            assert_eq!(result, *expected, "name={name}");
 
             let result: bool = DomainRef::is_valid_name_ignore_case(name);
-            assert_eq!(result, *expected_ignore_case, "name={}", name);
+            assert_eq!(result, *expected_ignore_case, "name={name}");
         }
     }
 
@@ -328,10 +328,10 @@ mod tests {
         for (tail_len, expected_len, expected) in test_cases {
             let label: String = "a".repeat(DomainRef::MAX_LABEL_LEN);
             let name: String = format!("{}.{}.{}.{}", label, label, label, "a".repeat(*tail_len));
-            assert_eq!(name.len(), *expected_len, "tail_len={}", tail_len);
+            assert_eq!(name.len(), *expected_len, "tail_len={tail_len}");
 
             let result: bool = DomainRef::is_valid_name(name.as_str());
-            assert_eq!(result, *expected, "tail_len={}", tail_len);
+            assert_eq!(result, *expected, "tail_len={tail_len}");
         }
     }
 }

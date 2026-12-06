@@ -1,10 +1,10 @@
-use crate::{IPv4Address, ParseError, SocketAddressV4, impl_parse, parse_port};
+use crate::{Error, IPv4Address, SocketAddressV4, impl_parse, parse_port};
 
 impl SocketAddressV4 {
     //! Parse
 
     /// Parses a [SocketAddressV4] from the `text`.
-    pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &[u8]) -> Result<Self, Error> {
         let (ip, port): (&[u8], u16) = parse_port(text)?;
         let ip: IPv4Address = IPv4Address::parse(ip)?;
         Ok(ip.to_socket(port))
@@ -15,11 +15,11 @@ impl_parse!(SocketAddressV4);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::{InvalidIPv4Address, InvalidPort};
-    use crate::{IPv4Address, ParseError, SocketAddressV4};
+    use crate::Error::{InvalidIPv4Address, InvalidPort};
+    use crate::{Error, IPv4Address, SocketAddressV4};
     use std::str::FromStr;
 
-    type TestCase<'a> = (&'a [u8], Result<SocketAddressV4, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<SocketAddressV4, Error>);
 
     #[test]
     fn parse() {
@@ -43,18 +43,18 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<SocketAddressV4, ParseError> = SocketAddressV4::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<SocketAddressV4, Error> = SocketAddressV4::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<SocketAddressV4, ParseError> = SocketAddressV4::from_str(text);
-            assert_eq!(result, *expected, "from_str input={}", text);
+            let result: Result<SocketAddressV4, Error> = SocketAddressV4::from_str(text);
+            assert_eq!(result, *expected, "from_str input={text}");
 
-            let result: Result<SocketAddressV4, ParseError> = SocketAddressV4::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<SocketAddressV4, Error> = SocketAddressV4::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
         }
     }
 
@@ -64,7 +64,7 @@ mod tests {
 
         for input in canonical {
             let value: SocketAddressV4 = input.parse().unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 }

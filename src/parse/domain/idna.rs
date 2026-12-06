@@ -1,6 +1,5 @@
-use crate::ConversionError::NotUnicode;
-use crate::ParseError::InvalidDomain;
-use crate::{ConversionError, Domain, DomainRef, ParseError};
+use crate::Error::{InvalidDomain, NotUnicode};
+use crate::{Domain, DomainRef, Error};
 use alloc::string::String;
 
 impl Domain {
@@ -24,7 +23,7 @@ impl Domain {
     /// assert_eq!(domain.name(), "xn--bcher-kva.example");
     /// assert_eq!(domain.to_unicode().unwrap(), "bücher.example");
     /// ```
-    pub fn parse_unicode(text: &str) -> Result<Self, ParseError> {
+    pub fn parse_unicode(text: &str) -> Result<Self, Error> {
         let name: String = idna::domain_to_ascii(text).map_err(|_| InvalidDomain)?;
         let domain: Self = Self::try_from(name)?;
         if domain.to_ref().is_double_encoded() {
@@ -40,12 +39,12 @@ impl Domain {
     /// - An `xn--` label with invalid punycode is an error. (`xn--a.example`)
     ///     - [`Self::parse`] accepts such a name, since it does not decode the label.
     /// - An `xn--` label that decodes to another `xn--` label is an error. (`xn--xn--bcher-k7a`)
-    pub fn to_unicode(&self) -> Result<String, ConversionError> {
+    pub fn to_unicode(&self) -> Result<String, Error> {
         self.to_ref().to_unicode()
     }
 }
 
-impl<'a> DomainRef<'a> {
+impl DomainRef<'_> {
     //! International Domain Names
 
     /// Checks if an `xn--` label decodes to another `xn--` label.
@@ -67,7 +66,7 @@ impl<'a> DomainRef<'a> {
     /// - An `xn--` label with invalid punycode is an error. (`xn--a.example`)
     ///     - [`Self::parse`] accepts such a name, since it does not decode the label.
     /// - An `xn--` label that decodes to another `xn--` label is an error. (`xn--xn--bcher-k7a`)
-    pub fn to_unicode(self) -> Result<String, ConversionError> {
+    pub fn to_unicode(self) -> Result<String, Error> {
         let (name, result) = idna::domain_to_unicode(self.name());
         if result.is_err() || self.is_double_encoded() {
             Err(NotUnicode)
@@ -79,14 +78,13 @@ impl<'a> DomainRef<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ConversionError::NotUnicode;
-    use crate::ParseError::InvalidDomain;
-    use crate::{ConversionError, Domain, DomainRef, ParseError};
+    use crate::Error::{InvalidDomain, NotUnicode};
+    use crate::{Domain, DomainRef, Error};
 
     #[test]
     fn parse_unicode() {
         let long_label: String = format!("{}.example", "ü".repeat(60));
-        let test_cases: &[(&str, Result<Domain, ParseError>)] = &[
+        let test_cases: &[(&str, Result<Domain, Error>)] = &[
             (
                 "Bücher.example",
                 Ok(Domain::try_from("xn--bcher-kva.example").unwrap()),
@@ -120,14 +118,14 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<Domain, ParseError> = Domain::parse_unicode(input);
-            assert_eq!(result, *expected, "input={}", input);
+            let result: Result<Domain, Error> = Domain::parse_unicode(input);
+            assert_eq!(result, *expected, "input={input}");
         }
     }
 
     #[test]
     fn to_unicode() {
-        let test_cases: &[(Domain, Result<&str, ConversionError>)] = &[
+        let test_cases: &[(Domain, Result<&str, Error>)] = &[
             (
                 Domain::try_from("xn--bcher-kva.example").unwrap(),
                 Ok("bücher.example"),
@@ -154,8 +152,8 @@ mod tests {
         ];
 
         for (domain, expected) in test_cases {
-            let result: Result<String, ConversionError> = domain.to_unicode();
-            assert_eq!(result, (*expected).map(String::from), "domain={}", domain);
+            let result: Result<String, Error> = domain.to_unicode();
+            assert_eq!(result, (*expected).map(String::from), "domain={domain}");
         }
     }
 

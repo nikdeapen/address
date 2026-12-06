@@ -1,7 +1,5 @@
-use crate::ParseError::InvalidSocketAddressV6;
-use crate::{
-    IPAddress, IPv4Address, IPv6Address, ParseError, SocketAddress, impl_parse, parse_port,
-};
+use crate::Error::InvalidSocketAddressV6;
+use crate::{Error, IPAddress, IPv4Address, IPv6Address, SocketAddress, impl_parse, parse_port};
 
 impl SocketAddress {
     //! Parse
@@ -14,7 +12,7 @@ impl SocketAddress {
     /// - The error is the one the IPv4 or the IPv6 socket address parser returns.
     ///     - A bracketed address or one with a colon: [SocketAddressV6](crate::SocketAddressV6)
     ///     - Any other address: [SocketAddressV4](crate::SocketAddressV4)
-    pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &[u8]) -> Result<Self, Error> {
         let (ip, port): (&[u8], u16) = parse_port(text)?;
         let ip: IPAddress = if ip.starts_with(b"[") {
             IPv6Address::parse_bracketed(ip)?.to_ip()
@@ -31,15 +29,13 @@ impl_parse!(SocketAddress);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::{
+    use crate::Error::{
         InvalidIPv4Address, InvalidIPv6Address, InvalidPort, InvalidSocketAddressV6,
     };
-    use crate::{
-        IPv4Address, IPv6Address, ParseError, SocketAddress, SocketAddressV4, SocketAddressV6,
-    };
+    use crate::{Error, IPv4Address, IPv6Address, SocketAddress, SocketAddressV4, SocketAddressV6};
     use std::str::FromStr;
 
-    type TestCase<'a> = (&'a [u8], Result<SocketAddress, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<SocketAddress, Error>);
 
     #[test]
     fn parse() {
@@ -85,18 +81,18 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<SocketAddress, ParseError> = SocketAddress::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<SocketAddress, Error> = SocketAddress::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<SocketAddress, ParseError> = SocketAddress::from_str(text);
-            assert_eq!(result, *expected, "from_str input={}", text);
+            let result: Result<SocketAddress, Error> = SocketAddress::from_str(text);
+            assert_eq!(result, *expected, "from_str input={text}");
 
-            let result: Result<SocketAddress, ParseError> = SocketAddress::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<SocketAddress, Error> = SocketAddress::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
         }
     }
 
@@ -114,10 +110,10 @@ mod tests {
         ];
 
         for input in v4_cases {
-            let result: Result<SocketAddress, ParseError> = SocketAddress::parse(input);
-            let expected: Result<SocketAddress, ParseError> =
+            let result: Result<SocketAddress, Error> = SocketAddress::parse(input);
+            let expected: Result<SocketAddress, Error> =
                 SocketAddressV4::parse(input).map(SocketAddressV4::to_socket);
-            assert_eq!(result, expected, "input={:?}", input);
+            assert_eq!(result, expected, "input={input:?}");
         }
 
         let v6_cases: &[&[u8]] = &[
@@ -134,10 +130,10 @@ mod tests {
         ];
 
         for input in v6_cases {
-            let result: Result<SocketAddress, ParseError> = SocketAddress::parse(input);
-            let expected: Result<SocketAddress, ParseError> =
+            let result: Result<SocketAddress, Error> = SocketAddress::parse(input);
+            let expected: Result<SocketAddress, Error> =
                 SocketAddressV6::parse(input).map(SocketAddressV6::to_socket);
-            assert_eq!(result, expected, "input={:?}", input);
+            assert_eq!(result, expected, "input={input:?}");
         }
     }
 
@@ -147,7 +143,7 @@ mod tests {
 
         for input in canonical {
             let value: SocketAddress = input.parse().unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 }

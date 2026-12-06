@@ -7,7 +7,7 @@ use address::{
 use libfuzzer_sys::fuzz_target;
 use serde::de::DeserializeOwned;
 use serde::de::value::{
-    BorrowedBytesDeserializer, BorrowedStrDeserializer, BytesDeserializer, Error as ValueError,
+    BorrowedBytesDeserializer, BorrowedStrDeserializer, BytesDeserializer, Error as DeError,
     StrDeserializer, StringDeserializer,
 };
 use serde::{Deserialize, Deserializer, Serialize};
@@ -76,14 +76,11 @@ where
 {
     let expected: Option<T> = text(data);
 
-    assert_eq!(
-        read(BytesDeserializer::<ValueError>::new(data)),
-        bytes(data)
-    );
+    assert_eq!(read(BytesDeserializer::<DeError>::new(data)), bytes(data));
     if let Ok(text) = std::str::from_utf8(data) {
-        assert_eq!(read(StrDeserializer::<ValueError>::new(text)), expected);
+        assert_eq!(read(StrDeserializer::<DeError>::new(text)), expected);
         let text: String = String::from(text);
-        assert_eq!(read(StringDeserializer::<ValueError>::new(text)), expected);
+        assert_eq!(read(StringDeserializer::<DeError>::new(text)), expected);
     }
     if let Some(value) = expected {
         check_round_trip(value);
@@ -114,16 +111,13 @@ where
     let text: Option<&str> = std::str::from_utf8(data).ok();
     let expected: Option<T> = text.and_then(|text| T::try_from(text).ok());
 
-    let borrowed: BorrowedBytesDeserializer<ValueError> = BorrowedBytesDeserializer::new(data);
+    let borrowed: BorrowedBytesDeserializer<DeError> = BorrowedBytesDeserializer::new(data);
     assert_eq!(read(borrowed), expected);
-    assert_eq!(
-        read::<T, _>(BytesDeserializer::<ValueError>::new(data)),
-        None
-    );
+    assert_eq!(read::<T, _>(BytesDeserializer::<DeError>::new(data)), None);
     if let Some(text) = text {
-        let borrowed: BorrowedStrDeserializer<ValueError> = BorrowedStrDeserializer::new(text);
+        let borrowed: BorrowedStrDeserializer<DeError> = BorrowedStrDeserializer::new(text);
         assert_eq!(read(borrowed), expected);
-        assert_eq!(read::<T, _>(StrDeserializer::<ValueError>::new(text)), None);
+        assert_eq!(read::<T, _>(StrDeserializer::<DeError>::new(text)), None);
     }
 }
 
@@ -167,8 +161,8 @@ fn check_buffered_ip(data: &[u8]) {
     for address in addresses.into_iter().flatten() {
         let mut bytes: Vec<u8> = Vec::default();
         let written: bool = ciborium::into_writer(&Buffered::Value(address), &mut bytes).is_ok();
-        let result: Option<Buffered> = ciborium::from_reader(bytes.as_slice()).ok();
         assert!(written);
+        let result: Option<Buffered> = ciborium::from_reader(bytes.as_slice()).ok();
         assert_eq!(result, Some(Buffered::Value(address)));
     }
 }
