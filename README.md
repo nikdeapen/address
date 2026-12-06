@@ -11,7 +11,7 @@ types that `std` lacks.
 ## Usage
 
 ```toml
-address = "0.28.0"
+address = "0.29.0"
 ```
 
 ## Features
@@ -33,7 +33,7 @@ Without these features the crate does not allocate. It has the IP address, socke
 types:
 
 ```toml
-address = { version = "0.28.0", default-features = false }
+address = { version = "0.29.0", default-features = false }
 ```
 
 ## Rust Version
