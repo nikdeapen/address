@@ -1,6 +1,6 @@
 [package]
 name = "address"
-version = "0.28.0"
+version = "0.29.0"
 description = "This library aids in processing network addresses."
 repository = "https://github.com/nikdeapen/address"
 edition = "2024"
