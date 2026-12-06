@@ -1,5 +1,5 @@
-use crate::ParseError::InvalidIPv4Address;
-use crate::{IPv4Address, ParseError, impl_parse};
+use crate::Error::InvalidIPv4Address;
+use crate::{Error, IPv4Address, impl_parse};
 use core::net::Ipv4Addr;
 use core::str::FromStr;
 
@@ -10,7 +10,7 @@ impl IPv4Address {
     ///
     /// # Notes
     /// - No leading zeros, matching the standard library. (`127.0.0.01` is invalid)
-    pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &[u8]) -> Result<Self, Error> {
         const MAX_STR_LEN: usize = "255.255.255.255".len();
         if text.len() > MAX_STR_LEN || !text.is_ascii() {
             return Err(InvalidIPv4Address);
@@ -26,11 +26,11 @@ impl_parse!(IPv4Address);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::InvalidIPv4Address;
-    use crate::{IPv4Address, ParseError};
+    use crate::Error::InvalidIPv4Address;
+    use crate::{Error, IPv4Address};
     use std::str::FromStr;
 
-    type TestCase<'a> = (&'a [u8], Result<IPv4Address, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<IPv4Address, Error>);
     const MAX_STR_LEN: usize = "255.255.255.255".len();
 
     #[test]
@@ -56,18 +56,18 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<IPv4Address, ParseError> = IPv4Address::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<IPv4Address, Error> = IPv4Address::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<IPv4Address, ParseError> = IPv4Address::from_str(text);
-            assert_eq!(result, *expected, "from_str input={}", text);
+            let result: Result<IPv4Address, Error> = IPv4Address::from_str(text);
+            assert_eq!(result, *expected, "from_str input={text}");
 
-            let result: Result<IPv4Address, ParseError> = IPv4Address::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<IPv4Address, Error> = IPv4Address::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
         }
     }
 
@@ -77,7 +77,7 @@ mod tests {
 
         for input in canonical {
             let value: IPv4Address = input.parse().unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 }

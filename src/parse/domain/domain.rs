@@ -1,7 +1,5 @@
-use crate::ParseError::InvalidDomain;
-use crate::{
-    Domain, DomainRef, InvalidAddressError, NameClass, ParseError, impl_parse, impl_parse_string,
-};
+use crate::Error::InvalidDomain;
+use crate::{Domain, DomainRef, Error, NameClass, ValueError, impl_parse, impl_parse_string};
 use alloc::string::String;
 
 impl Domain {
@@ -12,7 +10,7 @@ impl Domain {
     /// # Notes
     /// - Dot-separated ASCII labels. (see [`DomainRef::is_valid_name`])
     /// - The name is normalized to lowercase.
-    pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &[u8]) -> Result<Self, Error> {
         match DomainRef::classify_name(text) {
             NameClass::Invalid => Err(InvalidDomain),
             class => {
@@ -26,10 +24,9 @@ impl Domain {
         }
     }
 
-    fn parse_string(text: String) -> Result<Self, InvalidAddressError<String>> {
+    fn parse_string(text: String) -> Result<Self, ValueError<String>> {
         let len: usize = text.len();
-        Self::parse_string_prefix(text, len)
-            .map_err(|text| InvalidAddressError::new(text, InvalidDomain))
+        Self::parse_string_prefix(text, len).map_err(|text| ValueError::new(text, InvalidDomain))
     }
 
     /// Creates a domain from the first `len` bytes of `text`, normalizing the name to lowercase.
@@ -56,11 +53,11 @@ impl_parse_string!(Domain);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::InvalidDomain;
-    use crate::{Domain, InvalidAddressError, ParseError};
+    use crate::Error::InvalidDomain;
+    use crate::{Domain, Error, ValueError};
     use std::str::FromStr;
 
-    type TestCase<'a> = (&'a [u8], Result<Domain, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<Domain, Error>);
 
     fn domain(name: &str) -> Domain {
         Domain::try_from(name).unwrap()
@@ -88,26 +85,25 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<Domain, ParseError> = Domain::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<Domain, Error> = Domain::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<Domain, ParseError> = Domain::from_str(text);
-            assert_eq!(result, *expected, "from_str input={}", text);
+            let result: Result<Domain, Error> = Domain::from_str(text);
+            assert_eq!(result, *expected, "from_str input={text}");
 
-            let result: Result<Domain, ParseError> = Domain::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<Domain, Error> = Domain::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
 
-            let result: Result<Domain, InvalidAddressError<String>> =
-                Domain::try_from(text.to_string());
-            let result: Result<Domain, ParseError> = result.map_err(|error| {
-                assert_eq!(error.value().as_str(), text, "recovered input={}", text);
+            let result: Result<Domain, ValueError<String>> = Domain::try_from(text.to_string());
+            let result: Result<Domain, Error> = result.map_err(|error| {
+                assert_eq!(error.value().as_str(), text, "recovered input={text}");
                 error.error()
             });
-            assert_eq!(result, *expected, "try_from(String) input={}", text);
+            assert_eq!(result, *expected, "try_from(String) input={text}");
         }
     }
 
@@ -125,7 +121,7 @@ mod tests {
 
         for input in canonical {
             let value: Domain = input.parse().unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 

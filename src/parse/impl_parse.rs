@@ -2,7 +2,7 @@
 macro_rules! impl_parse {
     ($ty:ident) => {
         impl ::core::str::FromStr for crate::$ty {
-            type Err = crate::ParseError;
+            type Err = crate::Error;
 
             fn from_str(text: &str) -> Result<Self, Self::Err> {
                 Self::parse(text.as_bytes())
@@ -10,7 +10,7 @@ macro_rules! impl_parse {
         }
 
         impl TryFrom<&str> for crate::$ty {
-            type Error = crate::ParseError;
+            type Error = crate::Error;
 
             fn try_from(text: &str) -> Result<Self, Self::Error> {
                 Self::parse(text.as_bytes())
@@ -25,7 +25,7 @@ macro_rules! impl_parse_string {
     ($ty:ident) => {
         /// The `text` is returned unmodified in the error.
         impl TryFrom<::alloc::string::String> for crate::$ty {
-            type Error = crate::InvalidAddressError<::alloc::string::String>;
+            type Error = crate::ValueError<::alloc::string::String>;
 
             fn try_from(text: ::alloc::string::String) -> Result<Self, Self::Error> {
                 Self::parse_string(text)
@@ -38,7 +38,7 @@ macro_rules! impl_parse_string {
 macro_rules! impl_parse_ref {
     ($ty:ident) => {
         impl<'a> TryFrom<&'a str> for crate::$ty<'a> {
-            type Error = crate::ParseError;
+            type Error = crate::Error;
 
             fn try_from(text: &'a str) -> Result<Self, Self::Error> {
                 Self::parse(text.as_bytes())

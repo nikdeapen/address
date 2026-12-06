@@ -48,27 +48,27 @@ mod tests {
         let socket_v4: SocketAddress = v4.to_socket();
         let socket_v6: SocketAddress = v6.to_socket();
         let test_cases: &[(&str, String, &str)] = &[
-            ("v4 {}", format!("{}", v4), "127.0.0.1:80"),
-            ("v4 {:>16}", format!("{:>16}", v4), "    127.0.0.1:80"),
-            ("v4 {:<16}", format!("{:<16}", v4), "127.0.0.1:80    "),
-            ("v6 {}", format!("{}", v6), "[::1]:80"),
-            ("v6 {:>16}", format!("{:>16}", v6), "        [::1]:80"),
-            ("socket v4 {}", format!("{}", socket_v4), "127.0.0.1:80"),
+            ("v4 {}", format!("{v4}"), "127.0.0.1:80"),
+            ("v4 {:>16}", format!("{v4:>16}"), "    127.0.0.1:80"),
+            ("v4 {:<16}", format!("{v4:<16}"), "127.0.0.1:80    "),
+            ("v6 {}", format!("{v6}"), "[::1]:80"),
+            ("v6 {:>16}", format!("{v6:>16}"), "        [::1]:80"),
+            ("socket v4 {}", format!("{socket_v4}"), "127.0.0.1:80"),
             (
                 "socket v4 {:>16}",
-                format!("{:>16}", socket_v4),
+                format!("{socket_v4:>16}"),
                 "    127.0.0.1:80",
             ),
-            ("socket v6 {}", format!("{}", socket_v6), "[::1]:80"),
+            ("socket v6 {}", format!("{socket_v6}"), "[::1]:80"),
             (
                 "socket v6 {:>16}",
-                format!("{:>16}", socket_v6),
+                format!("{socket_v6:>16}"),
                 "        [::1]:80",
             ),
         ];
 
         for (case, result, expected) in test_cases {
-            assert_eq!(result, expected, "case={}", case);
+            assert_eq!(result, expected, "case={case}");
         }
     }
 
@@ -79,16 +79,16 @@ mod tests {
         let socket_v4: SocketAddress = v4.to_socket();
         let socket_v6: SocketAddress = v6.to_socket();
         let test_cases: &[(&str, String, &str)] = &[
-            ("v4 {:?}", format!("{:?}", v4), "127.0.0.1:80"),
-            ("v4 {:>16?}", format!("{:>16?}", v4), "    127.0.0.1:80"),
-            ("v6 {:?}", format!("{:?}", v6), "[::1]:80"),
-            ("v6 {:>16?}", format!("{:>16?}", v6), "        [::1]:80"),
-            ("socket v4 {:?}", format!("{:?}", socket_v4), "127.0.0.1:80"),
-            ("socket v6 {:?}", format!("{:?}", socket_v6), "[::1]:80"),
+            ("v4 {:?}", format!("{v4:?}"), "127.0.0.1:80"),
+            ("v4 {:>16?}", format!("{v4:>16?}"), "    127.0.0.1:80"),
+            ("v6 {:?}", format!("{v6:?}"), "[::1]:80"),
+            ("v6 {:>16?}", format!("{v6:>16?}"), "        [::1]:80"),
+            ("socket v4 {:?}", format!("{socket_v4:?}"), "127.0.0.1:80"),
+            ("socket v6 {:?}", format!("{socket_v6:?}"), "[::1]:80"),
         ];
 
         for (case, result, expected) in test_cases {
-            assert_eq!(result, expected, "case={}", case);
+            assert_eq!(result, expected, "case={case}");
         }
     }
 }

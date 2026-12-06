@@ -1,5 +1,5 @@
-use crate::ParseError::InvalidHost;
-use crate::{ConversionError, Domain, Host, HostRef, IPAddress, ParseError};
+use crate::Error::InvalidHost;
+use crate::{Domain, Error, Host, HostRef, IPAddress};
 use alloc::string::{String, ToString};
 
 impl Host {
@@ -20,7 +20,7 @@ impl Host {
     /// assert_eq!(host.to_string(), "xn--bcher-kva.example");
     /// assert_eq!(host.to_unicode().unwrap(), "bücher.example");
     /// ```
-    pub fn parse_unicode(text: &str) -> Result<Self, ParseError> {
+    pub fn parse_unicode(text: &str) -> Result<Self, Error> {
         if let Ok(ip) = IPAddress::parse(text.as_bytes()) {
             Ok(ip.to_host())
         } else if let Ok(domain) = Domain::parse_unicode(text) {
@@ -35,12 +35,12 @@ impl Host {
     /// # Notes
     /// - A domain is converted by the rules of [`Domain::to_unicode`].
     /// - An IP address is not changed.
-    pub fn to_unicode(&self) -> Result<String, ConversionError> {
+    pub fn to_unicode(&self) -> Result<String, Error> {
         self.to_ref().to_unicode()
     }
 }
 
-impl<'a> HostRef<'a> {
+impl HostRef<'_> {
     //! International Domain Names
 
     /// Converts the host to its Unicode representation.
@@ -48,7 +48,7 @@ impl<'a> HostRef<'a> {
     /// # Notes
     /// - A domain is converted by the rules of [`Domain::to_unicode`].
     /// - An IP address is not changed.
-    pub fn to_unicode(self) -> Result<String, ConversionError> {
+    pub fn to_unicode(self) -> Result<String, Error> {
         match self {
             Self::Domain(domain) => domain.to_unicode(),
             Self::IPAddress(ip) => Ok(ip.to_string()),
@@ -58,9 +58,8 @@ impl<'a> HostRef<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ConversionError::NotUnicode;
-    use crate::ParseError::InvalidHost;
-    use crate::{ConversionError, Domain, Host, IPv4Address, IPv6Address, ParseError};
+    use crate::Error::{InvalidHost, NotUnicode};
+    use crate::{Domain, Error, Host, IPv4Address, IPv6Address};
 
     fn domain(name: &str) -> Host {
         Domain::try_from(name).unwrap().into_host()
@@ -68,7 +67,7 @@ mod tests {
 
     #[test]
     fn parse_unicode() {
-        let test_cases: &[(&str, Result<Host, ParseError>)] = &[
+        let test_cases: &[(&str, Result<Host, Error>)] = &[
             ("Bücher.example", Ok(domain("xn--bcher-kva.example"))),
             ("xn--bcher-kva.example", Ok(domain("xn--bcher-kva.example"))),
             ("LocalHost", Ok(domain("localhost"))),
@@ -85,14 +84,14 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<Host, ParseError> = Host::parse_unicode(input);
-            assert_eq!(result, *expected, "input={}", input);
+            let result: Result<Host, Error> = Host::parse_unicode(input);
+            assert_eq!(result, *expected, "input={input}");
         }
     }
 
     #[test]
     fn to_unicode() {
-        let test_cases: &[(Host, Result<&str, ConversionError>)] = &[
+        let test_cases: &[(Host, Result<&str, Error>)] = &[
             (domain("xn--bcher-kva.example"), Ok("bücher.example")),
             (domain("localhost"), Ok("localhost")),
             (IPv4Address::LOCALHOST.to_host(), Ok("127.0.0.1")),
@@ -101,13 +100,13 @@ mod tests {
         ];
 
         for (host, expected) in test_cases {
-            let expected: Result<String, ConversionError> = (*expected).map(String::from);
+            let expected: Result<String, Error> = (*expected).map(String::from);
 
-            let result: Result<String, ConversionError> = host.to_unicode();
-            assert_eq!(result, expected, "host={}", host);
+            let result: Result<String, Error> = host.to_unicode();
+            assert_eq!(result, expected, "host={host}");
 
-            let result: Result<String, ConversionError> = host.to_ref().to_unicode();
-            assert_eq!(result, expected, "host={}", host);
+            let result: Result<String, Error> = host.to_ref().to_unicode();
+            assert_eq!(result, expected, "host={host}");
         }
     }
 }

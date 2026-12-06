@@ -1,4 +1,4 @@
-use crate::{AuthorityRef, DomainRef, HostForm, ParseError, impl_parse_ref, parse_port};
+use crate::{AuthorityRef, DomainRef, Error, HostForm, impl_parse_ref, parse_port};
 
 impl<'a> AuthorityRef<'a> {
     //! Parse
@@ -9,7 +9,7 @@ impl<'a> AuthorityRef<'a> {
     /// - An IPv6 host must be bracketed: `[::1]:80`.
     /// - A domain must already be lowercase; use [Authority](crate::Authority) for normalization.
     /// - An IPv6 zone is not accepted. (`[fe80::1%1]:80` is invalid)
-    pub fn parse(text: &'a [u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &'a [u8]) -> Result<Self, Error> {
         let (host, port): (&[u8], u16) = parse_port(text)?;
         match HostForm::classify(host)? {
             HostForm::IP(ip) => Ok(ip.to_host_ref().to_authority_ref(port)),
@@ -26,10 +26,10 @@ impl_parse_ref!(AuthorityRef);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::{InvalidAuthority, InvalidHost, InvalidIPv6Address, InvalidPort};
-    use crate::{AuthorityRef, DomainRef, IPv4Address, IPv6Address, ParseError};
+    use crate::Error::{InvalidAuthority, InvalidHost, InvalidIPv6Address, InvalidPort};
+    use crate::{AuthorityRef, DomainRef, Error, IPv4Address, IPv6Address};
 
-    type TestCase<'a> = (&'a [u8], Result<AuthorityRef<'a>, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<AuthorityRef<'a>, Error>);
 
     fn authority(name: &'static str, port: u16) -> AuthorityRef<'static> {
         DomainRef::try_from(name)
@@ -81,15 +81,15 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<AuthorityRef, ParseError> = AuthorityRef::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<AuthorityRef, Error> = AuthorityRef::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<AuthorityRef, ParseError> = AuthorityRef::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<AuthorityRef, Error> = AuthorityRef::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
         }
     }
 
@@ -105,7 +105,7 @@ mod tests {
 
         for input in canonical {
             let value: AuthorityRef = AuthorityRef::try_from(*input).unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 }

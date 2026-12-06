@@ -8,7 +8,7 @@ pub(in crate::serde) struct TryFromStrVisitor<'de, T> {
     phantom: PhantomData<fn(&'de str) -> T>,
 }
 
-impl<'de, T> TryFromStrVisitor<'de, T> {
+impl<T> TryFromStrVisitor<'_, T> {
     //! Construction
 
     pub(in crate::serde) const fn new(expecting: &'static str) -> Self {
@@ -53,13 +53,13 @@ mod tests {
     use crate::DomainRef;
     use crate::serde::TryFromStrVisitor;
     use serde::Deserializer;
-    use serde::de::value::{BorrowedBytesDeserializer, Error as ValueError};
+    use serde::de::value::{BorrowedBytesDeserializer, Error as DeError};
 
     #[test]
     fn visit_borrowed_bytes() {
         let visitor: TryFromStrVisitor<DomainRef> =
             TryFromStrVisitor::new("a borrowed domain string");
-        let deserializer: BorrowedBytesDeserializer<ValueError> =
+        let deserializer: BorrowedBytesDeserializer<DeError> =
             BorrowedBytesDeserializer::new(b"localhost");
         assert_eq!(
             deserializer.deserialize_str(visitor).unwrap(),
@@ -68,7 +68,7 @@ mod tests {
 
         let visitor: TryFromStrVisitor<DomainRef> =
             TryFromStrVisitor::new("a borrowed domain string");
-        let deserializer: BorrowedBytesDeserializer<ValueError> =
+        let deserializer: BorrowedBytesDeserializer<DeError> =
             BorrowedBytesDeserializer::new(b"\xFF");
         assert!(deserializer.deserialize_str(visitor).is_err());
     }

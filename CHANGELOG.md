@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Breaking Changes: API
+
+- Merged `ParseError` & `ConversionError` into `Error`, so `?` works across parsing & conversion.
+    - The variants & their messages are unchanged.
+- Merged `InvalidAddressError` & `InvalidConversionError` into `ValueError`.
+
+### Other Changes
+
+- Documented that `SocketAddress::to_std_with` ignores the `flow_info` & `scope_id` of an IPv4
+  address.
+
 ## 0.28.0
 
 ### Breaking Changes: Parsing

@@ -76,10 +76,10 @@ mod tests {
 
         for (label, expected, expected_ignore_case) in test_cases {
             let result: bool = Domain::is_valid_label(label);
-            assert_eq!(result, *expected, "label={}", label);
+            assert_eq!(result, *expected, "label={label}");
 
             let result: bool = Domain::is_valid_label_ignore_case(label);
-            assert_eq!(result, *expected_ignore_case, "label={}", label);
+            assert_eq!(result, *expected_ignore_case, "label={label}");
         }
     }
 
@@ -95,10 +95,10 @@ mod tests {
 
         for (name, expected, expected_ignore_case) in test_cases {
             let result: bool = Domain::is_valid_name(name);
-            assert_eq!(result, *expected, "name={}", name);
+            assert_eq!(result, *expected, "name={name}");
 
             let result: bool = Domain::is_valid_name_ignore_case(name);
-            assert_eq!(result, *expected_ignore_case, "name={}", name);
+            assert_eq!(result, *expected_ignore_case, "name={name}");
         }
     }
 }

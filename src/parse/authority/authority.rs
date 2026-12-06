@@ -1,6 +1,5 @@
 use crate::{
-    Authority, Domain, HostForm, InvalidAddressError, ParseError, impl_parse, impl_parse_string,
-    parse_port,
+    Authority, Domain, Error, HostForm, ValueError, impl_parse, impl_parse_string, parse_port,
 };
 use alloc::string::String;
 
@@ -13,7 +12,7 @@ impl Authority {
     /// - An IPv6 host must be bracketed: `[::1]:80`.
     /// - A domain is normalized to lowercase.
     /// - An IPv6 zone is not accepted. (`[fe80::1%1]:80` is invalid)
-    pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &[u8]) -> Result<Self, Error> {
         let (host, port): (&[u8], u16) = parse_port(text)?;
         match HostForm::classify(host)? {
             HostForm::IP(ip) => Ok(ip.to_host().into_authority(port)),
@@ -25,19 +24,19 @@ impl Authority {
         }
     }
 
-    fn parse_string(text: String) -> Result<Self, InvalidAddressError<String>> {
+    fn parse_string(text: String) -> Result<Self, ValueError<String>> {
         let (host_len, port): (usize, u16) = match parse_port(text.as_bytes()) {
             Ok((host, port)) => (host.len(), port),
-            Err(error) => return Err(InvalidAddressError::new(text, error)),
+            Err(error) => return Err(ValueError::new(text, error)),
         };
         match HostForm::classify(&text.as_bytes()[..host_len]) {
-            Err(error) => Err(InvalidAddressError::new(text, error)),
+            Err(error) => Err(ValueError::new(text, error)),
             Ok(HostForm::IP(ip)) => Ok(ip.to_host().into_authority(port)),
             Ok(HostForm::Domain) => Domain::parse_string_prefix(text, host_len)
                 .map(|domain| domain.into_host().into_authority(port))
                 .map_err(|text| {
-                    let error: ParseError = HostForm::domain_error(&text.as_bytes()[..host_len]);
-                    InvalidAddressError::new(text, error)
+                    let error: Error = HostForm::domain_error(&text.as_bytes()[..host_len]);
+                    ValueError::new(text, error)
                 }),
         }
     }
@@ -49,13 +48,11 @@ impl_parse_string!(Authority);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::{InvalidAuthority, InvalidHost, InvalidIPv6Address, InvalidPort};
-    use crate::{
-        Authority, Domain, Host, IPv4Address, IPv6Address, InvalidAddressError, ParseError,
-    };
+    use crate::Error::{InvalidAuthority, InvalidHost, InvalidIPv6Address, InvalidPort};
+    use crate::{Authority, Domain, Error, Host, IPv4Address, IPv6Address, ValueError};
     use std::str::FromStr;
 
-    type TestCase<'a> = (&'a [u8], Result<Authority, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<Authority, Error>);
 
     fn authority(name: &str, port: u16) -> Authority {
         Domain::try_from(name)
@@ -107,26 +104,26 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<Authority, ParseError> = Authority::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<Authority, Error> = Authority::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<Authority, ParseError> = Authority::from_str(text);
-            assert_eq!(result, *expected, "from_str input={}", text);
+            let result: Result<Authority, Error> = Authority::from_str(text);
+            assert_eq!(result, *expected, "from_str input={text}");
 
-            let result: Result<Authority, ParseError> = Authority::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<Authority, Error> = Authority::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
 
-            let result: Result<Authority, InvalidAddressError<String>> =
+            let result: Result<Authority, ValueError<String>> =
                 Authority::try_from(text.to_string());
-            let result: Result<Authority, ParseError> = result.map_err(|error| {
-                assert_eq!(error.value().as_str(), text, "recovered input={}", text);
+            let result: Result<Authority, Error> = result.map_err(|error| {
+                assert_eq!(error.value().as_str(), text, "recovered input={text}");
                 error.error()
             });
-            assert_eq!(result, *expected, "try_from(String) input={}", text);
+            assert_eq!(result, *expected, "try_from(String) input={text}");
         }
     }
 
@@ -142,7 +139,7 @@ mod tests {
 
         for input in canonical {
             let value: Authority = input.parse().unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 

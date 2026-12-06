@@ -1,4 +1,4 @@
-use crate::{DomainRef, EndpointRef, ParseError, impl_parse_ref, parse_port};
+use crate::{DomainRef, EndpointRef, Error, impl_parse_ref, parse_port};
 
 impl<'a> EndpointRef<'a> {
     //! Parse
@@ -7,7 +7,7 @@ impl<'a> EndpointRef<'a> {
     ///
     /// # Notes
     /// - The domain must already be lowercase; use [Endpoint](crate::Endpoint) for normalization.
-    pub fn parse(text: &'a [u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &'a [u8]) -> Result<Self, Error> {
         let (domain, port): (&[u8], u16) = parse_port(text)?;
         let domain: DomainRef = DomainRef::parse(domain)?;
         Ok(domain.to_endpoint_ref(port))
@@ -18,10 +18,10 @@ impl_parse_ref!(EndpointRef);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::{InvalidDomain, InvalidPort};
-    use crate::{DomainRef, EndpointRef, ParseError};
+    use crate::Error::{InvalidDomain, InvalidPort};
+    use crate::{DomainRef, EndpointRef, Error};
 
-    type TestCase<'a> = (&'a [u8], Result<EndpointRef<'a>, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<EndpointRef<'a>, Error>);
 
     fn endpoint(name: &'static str, port: u16) -> EndpointRef<'static> {
         DomainRef::try_from(name).unwrap().to_endpoint_ref(port)
@@ -49,15 +49,15 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<EndpointRef, ParseError> = EndpointRef::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<EndpointRef, Error> = EndpointRef::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<EndpointRef, ParseError> = EndpointRef::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<EndpointRef, Error> = EndpointRef::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
         }
     }
 
@@ -67,7 +67,7 @@ mod tests {
 
         for input in canonical {
             let value: EndpointRef = EndpointRef::try_from(*input).unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 }

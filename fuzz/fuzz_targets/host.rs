@@ -1,7 +1,7 @@
 #![no_main]
 
-use address::ParseError::InvalidHost;
-use address::{Domain, Host, HostRef, IPAddress, ParseError};
+use address::Error::InvalidHost;
+use address::{Domain, Error, Host, HostRef, IPAddress};
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
@@ -9,7 +9,7 @@ fuzz_target!(|data: &[u8]| {
     let domain: Option<Host> = Domain::parse(data).ok().map(Domain::into_host);
     assert!(ip.is_none() || domain.is_none());
 
-    let host: Result<Host, ParseError> = Host::parse(data);
+    let host: Result<Host, Error> = Host::parse(data);
     assert_eq!(host, ip.or(domain).ok_or(InvalidHost));
 
     let lowercase: bool = !data.iter().any(u8::is_ascii_uppercase);

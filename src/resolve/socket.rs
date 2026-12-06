@@ -46,7 +46,7 @@ mod tests {
         for (socket, expected) in test_cases {
             let expected: Vec<SocketAddr> = vec![expected.parse().unwrap()];
             let result: Vec<SocketAddr> = socket.to_socket_addrs().unwrap().collect();
-            assert_eq!(result, expected, "socket={}", socket);
+            assert_eq!(result, expected, "socket={socket}");
         }
 
         let result: Vec<SocketAddr> = v4.to_socket_addrs().unwrap().collect();

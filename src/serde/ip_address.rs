@@ -20,7 +20,7 @@ impl Serialize for IPAddress {
 /// A serde visitor that reads an [IPAddress] from its 4 or 16 bytes.
 struct IPAddressBytesVisitor;
 
-impl<'de> Visitor<'de> for IPAddressBytesVisitor {
+impl Visitor<'_> for IPAddressBytesVisitor {
     type Value = IPAddress;
 
     fn expecting(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
@@ -50,7 +50,7 @@ impl<'de> Visitor<'de> for IPAddressBytesVisitor {
 ///     - The `flatten` & `untagged` attributes of `serde` make such containers.
 struct IPAddressStrVisitor;
 
-impl<'de> Visitor<'de> for IPAddressStrVisitor {
+impl Visitor<'_> for IPAddressStrVisitor {
     type Value = IPAddress;
 
     fn expecting(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
@@ -93,7 +93,7 @@ mod tests {
     use crate::{IPAddress, IPv4Address, IPv6Address};
     use serde::de::IntoDeserializer;
     use serde::de::value::{
-        BorrowedBytesDeserializer, BytesDeserializer, Error as ValueError, StrDeserializer,
+        BorrowedBytesDeserializer, BytesDeserializer, Error as DeError, StrDeserializer,
     };
     use serde::{Deserialize, Deserializer};
     use std::net::IpAddr;
@@ -130,35 +130,31 @@ mod tests {
 
         for bytes in test_cases {
             let result: Result<IPAddress, postcard::Error> = postcard::from_bytes(bytes);
-            assert!(result.is_err(), "bytes={:?}", bytes);
+            assert!(result.is_err(), "bytes={bytes:?}");
         }
     }
 
     #[test]
     fn visit_bytes() {
-        let deserializer: BytesDeserializer<ValueError> = BytesDeserializer::new(&[127, 0, 0, 1]);
+        let deserializer: BytesDeserializer<DeError> = BytesDeserializer::new(&[127, 0, 0, 1]);
         let result: IPAddress = deserializer
             .deserialize_bytes(IPAddressBytesVisitor)
             .unwrap();
         assert_eq!(result, IPv4Address::LOCALHOST.to_ip());
 
         let bytes: [u8; 16] = IPv6Address::LOCALHOST.address();
-        let deserializer: BytesDeserializer<ValueError> = BytesDeserializer::new(&bytes);
+        let deserializer: BytesDeserializer<DeError> = BytesDeserializer::new(&bytes);
         let result: IPAddress = deserializer
             .deserialize_bytes(IPAddressBytesVisitor)
             .unwrap();
         assert_eq!(result, IPv6Address::LOCALHOST.to_ip());
 
-        let deserializer: BytesDeserializer<ValueError> = BytesDeserializer::new(&[127, 0, 0]);
+        let deserializer: BytesDeserializer<DeError> = BytesDeserializer::new(&[127, 0, 0]);
         let error: String = deserializer
             .deserialize_bytes(IPAddressBytesVisitor)
             .unwrap_err()
             .to_string();
-        assert!(
-            error.contains("a 4 or 16 byte IP address"),
-            "error={}",
-            error
-        );
+        assert!(error.contains("a 4 or 16 byte IP address"), "error={error}");
     }
 
     #[test]
@@ -174,14 +170,14 @@ mod tests {
         ];
 
         for (bytes, expected) in test_cases {
-            let deserializer: BytesDeserializer<ValueError> = BytesDeserializer::new(bytes);
+            let deserializer: BytesDeserializer<DeError> = BytesDeserializer::new(bytes);
             let result: Option<IPAddress> = IPAddress::deserialize(deserializer).ok();
-            assert_eq!(result, *expected, "bytes={:?}", bytes);
+            assert_eq!(result, *expected, "bytes={bytes:?}");
 
-            let deserializer: BorrowedBytesDeserializer<ValueError> =
+            let deserializer: BorrowedBytesDeserializer<DeError> =
                 BorrowedBytesDeserializer::new(bytes);
             let result: Option<IPAddress> = IPAddress::deserialize(deserializer).ok();
-            assert_eq!(result, *expected, "borrowed bytes={:?}", bytes);
+            assert_eq!(result, *expected, "borrowed bytes={bytes:?}");
         }
     }
 
@@ -197,28 +193,24 @@ mod tests {
         ];
 
         for (text, expected) in test_cases {
-            let deserializer: StrDeserializer<ValueError> = (*text).into_deserializer();
+            let deserializer: StrDeserializer<DeError> = (*text).into_deserializer();
             let result: Option<IPAddress> = IPAddress::deserialize(deserializer).ok();
-            assert_eq!(result, *expected, "text={}", text);
+            assert_eq!(result, *expected, "text={text}");
         }
     }
 
     #[test]
     fn error_messages() {
-        let deserializer: BytesDeserializer<ValueError> = BytesDeserializer::new(b"127.0.0.1");
+        let deserializer: BytesDeserializer<DeError> = BytesDeserializer::new(b"127.0.0.1");
         let error: String = IPAddress::deserialize(deserializer)
             .unwrap_err()
             .to_string();
-        assert!(
-            error.contains("a 4 or 16 byte IP address"),
-            "error={}",
-            error
-        );
+        assert!(error.contains("a 4 or 16 byte IP address"), "error={error}");
 
         let error: String = serde_json::from_str::<IPAddress>("42")
             .unwrap_err()
             .to_string();
-        assert!(error.contains("an IP address string"), "error={}", error);
+        assert!(error.contains("an IP address string"), "error={error}");
     }
 
     #[test]
@@ -233,10 +225,10 @@ mod tests {
         for ip in test_cases {
             let json: String = serde_json::to_string(ip).unwrap();
             let std_json: String = serde_json::to_string(&ip.to_std()).unwrap();
-            assert_eq!(json, std_json, "ip={}", ip);
+            assert_eq!(json, std_json, "ip={ip}");
 
             let parsed: IpAddr = serde_json::from_str(json.as_str()).unwrap();
-            assert_eq!(parsed, ip.to_std(), "ip={}", ip);
+            assert_eq!(parsed, ip.to_std(), "ip={ip}");
         }
     }
 
@@ -254,7 +246,7 @@ mod tests {
 
         for json in test_cases {
             let result: Result<IPAddress, serde_json::Error> = serde_json::from_str(json);
-            assert!(result.is_err(), "json={}", json);
+            assert!(result.is_err(), "json={json}");
         }
     }
 }

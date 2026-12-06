@@ -1,6 +1,5 @@
 use crate::{
-    Authority, AuthorityRef, ConversionError, Domain, EndpointRef, HostForm, HostRef, ParseError,
-    parse_port_str,
+    Authority, AuthorityRef, Domain, EndpointRef, Error, HostForm, HostRef, parse_port_str,
 };
 use alloc::string::{String, ToString};
 
@@ -23,7 +22,7 @@ impl Authority {
     /// assert_eq!(authority.to_string(), "xn--bcher-kva.example:443");
     /// assert_eq!(authority.to_unicode().unwrap(), "bücher.example:443");
     /// ```
-    pub fn parse_unicode(text: &str) -> Result<Self, ParseError> {
+    pub fn parse_unicode(text: &str) -> Result<Self, Error> {
         let (host, port): (&str, u16) = parse_port_str(text)?;
         match HostForm::classify(host.as_bytes())? {
             HostForm::IP(ip) => Ok(ip.to_host().into_authority(port)),
@@ -40,12 +39,12 @@ impl Authority {
     /// # Notes
     /// - A domain host is converted by the rules of [`Domain::to_unicode`].
     /// - An IP address host is not changed.
-    pub fn to_unicode(&self) -> Result<String, ConversionError> {
+    pub fn to_unicode(&self) -> Result<String, Error> {
         self.to_ref().to_unicode()
     }
 }
 
-impl<'a> AuthorityRef<'a> {
+impl AuthorityRef<'_> {
     //! International Domain Names
 
     /// Converts the authority to its Unicode representation.
@@ -53,7 +52,7 @@ impl<'a> AuthorityRef<'a> {
     /// # Notes
     /// - A domain host is converted by the rules of [`Domain::to_unicode`].
     /// - An IP address host is not changed.
-    pub fn to_unicode(self) -> Result<String, ConversionError> {
+    pub fn to_unicode(self) -> Result<String, Error> {
         match self.host() {
             HostRef::Domain(domain) => EndpointRef::new(domain, self.port()).to_unicode(),
             HostRef::IPAddress(_) => Ok(self.to_string()),
@@ -63,9 +62,10 @@ impl<'a> AuthorityRef<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ConversionError::NotUnicode;
-    use crate::ParseError::{InvalidAuthority, InvalidHost, InvalidIPv6Address, InvalidPort};
-    use crate::{Authority, ConversionError, Domain, IPv4Address, IPv6Address, ParseError};
+    use crate::Error::{
+        InvalidAuthority, InvalidHost, InvalidIPv6Address, InvalidPort, NotUnicode,
+    };
+    use crate::{Authority, Domain, Error, IPv4Address, IPv6Address};
 
     fn domain(name: &str, port: u16) -> Authority {
         Domain::try_from(name)
@@ -78,7 +78,7 @@ mod tests {
     fn parse_unicode() {
         let v4: Authority = IPv4Address::LOCALHOST.to_host().into_authority(80);
         let v6: Authority = IPv6Address::LOCALHOST.to_host().into_authority(80);
-        let test_cases: &[(&str, Result<Authority, ParseError>)] = &[
+        let test_cases: &[(&str, Result<Authority, Error>)] = &[
             (
                 "Bücher.example:443",
                 Ok(domain("xn--bcher-kva.example", 443)),
@@ -105,8 +105,8 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<Authority, ParseError> = Authority::parse_unicode(input);
-            assert_eq!(result, *expected, "input={}", input);
+            let result: Result<Authority, Error> = Authority::parse_unicode(input);
+            assert_eq!(result, *expected, "input={input}");
         }
     }
 
@@ -114,7 +114,7 @@ mod tests {
     fn to_unicode() {
         let v4: Authority = IPv4Address::LOCALHOST.to_host().into_authority(80);
         let v6: Authority = IPv6Address::LOCALHOST.to_host().into_authority(80);
-        let test_cases: &[(Authority, Result<&str, ConversionError>)] = &[
+        let test_cases: &[(Authority, Result<&str, Error>)] = &[
             (
                 domain("xn--bcher-kva.example", 443),
                 Ok("bücher.example:443"),
@@ -126,13 +126,13 @@ mod tests {
         ];
 
         for (authority, expected) in test_cases {
-            let expected: Result<String, ConversionError> = (*expected).map(String::from);
+            let expected: Result<String, Error> = (*expected).map(String::from);
 
-            let result: Result<String, ConversionError> = authority.to_unicode();
-            assert_eq!(result, expected, "authority={}", authority);
+            let result: Result<String, Error> = authority.to_unicode();
+            assert_eq!(result, expected, "authority={authority}");
 
-            let result: Result<String, ConversionError> = authority.to_ref().to_unicode();
-            assert_eq!(result, expected, "authority={}", authority);
+            let result: Result<String, Error> = authority.to_ref().to_unicode();
+            assert_eq!(result, expected, "authority={authority}");
         }
     }
 }

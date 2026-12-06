@@ -5,9 +5,8 @@
 [![Docs.rs](https://docs.rs/address/badge.svg)](https://docs.rs/address)
 [![License](https://img.shields.io/crates/l/address.svg)](https://github.com/nikdeapen/address/blob/master/LICENSE)
 
-This library aids in processing network addresses. It adds the domain, endpoint, host, & authority
-types that `std` lacks. The types have strict validation, owned & borrowed variants, and standard
-library conversions.
+This library aids in processing network addresses. It adds the domain, endpoint, host & authority
+types that `std` lacks.
 
 ## Usage
 

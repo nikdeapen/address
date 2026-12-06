@@ -1,4 +1,4 @@
-use crate::{ConversionError, Domain, Endpoint, EndpointRef, ParseError, parse_port_str};
+use crate::{Domain, Endpoint, EndpointRef, Error, parse_port_str};
 use alloc::format;
 use alloc::string::String;
 
@@ -19,7 +19,7 @@ impl Endpoint {
     /// assert_eq!(endpoint.to_string(), "xn--bcher-kva.example:443");
     /// assert_eq!(endpoint.to_unicode().unwrap(), "bücher.example:443");
     /// ```
-    pub fn parse_unicode(text: &str) -> Result<Self, ParseError> {
+    pub fn parse_unicode(text: &str) -> Result<Self, Error> {
         let (domain, port): (&str, u16) = parse_port_str(text)?;
         let domain: Domain = Domain::parse_unicode(domain)?;
         Ok(domain.into_endpoint(port))
@@ -28,18 +28,18 @@ impl Endpoint {
     /// Converts the endpoint to its Unicode representation.
     ///
     /// The domain is converted by the rules of [`Domain::to_unicode`].
-    pub fn to_unicode(&self) -> Result<String, ConversionError> {
+    pub fn to_unicode(&self) -> Result<String, Error> {
         self.to_ref().to_unicode()
     }
 }
 
-impl<'a> EndpointRef<'a> {
+impl EndpointRef<'_> {
     //! International Domain Names
 
     /// Converts the endpoint to its Unicode representation.
     ///
     /// The domain is converted by the rules of [`Domain::to_unicode`].
-    pub fn to_unicode(self) -> Result<String, ConversionError> {
+    pub fn to_unicode(self) -> Result<String, Error> {
         let domain: String = self.domain().to_unicode()?;
         Ok(format!("{}:{}", domain, self.port()))
     }
@@ -47,9 +47,8 @@ impl<'a> EndpointRef<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::ConversionError::NotUnicode;
-    use crate::ParseError::{InvalidDomain, InvalidPort};
-    use crate::{ConversionError, Domain, Endpoint, ParseError};
+    use crate::Error::{InvalidDomain, InvalidPort, NotUnicode};
+    use crate::{Domain, Endpoint, Error};
 
     fn endpoint(name: &str, port: u16) -> Endpoint {
         Domain::try_from(name).unwrap().into_endpoint(port)
@@ -57,7 +56,7 @@ mod tests {
 
     #[test]
     fn parse_unicode() {
-        let test_cases: &[(&str, Result<Endpoint, ParseError>)] = &[
+        let test_cases: &[(&str, Result<Endpoint, Error>)] = &[
             (
                 "Bücher.example:443",
                 Ok(endpoint("xn--bcher-kva.example", 443)),
@@ -83,14 +82,14 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<Endpoint, ParseError> = Endpoint::parse_unicode(input);
-            assert_eq!(result, *expected, "input={}", input);
+            let result: Result<Endpoint, Error> = Endpoint::parse_unicode(input);
+            assert_eq!(result, *expected, "input={input}");
         }
     }
 
     #[test]
     fn to_unicode() {
-        let test_cases: &[(Endpoint, Result<&str, ConversionError>)] = &[
+        let test_cases: &[(Endpoint, Result<&str, Error>)] = &[
             (
                 endpoint("xn--bcher-kva.example", 443),
                 Ok("bücher.example:443"),
@@ -101,13 +100,13 @@ mod tests {
         ];
 
         for (endpoint, expected) in test_cases {
-            let expected: Result<String, ConversionError> = (*expected).map(String::from);
+            let expected: Result<String, Error> = (*expected).map(String::from);
 
-            let result: Result<String, ConversionError> = endpoint.to_unicode();
-            assert_eq!(result, expected, "endpoint={}", endpoint);
+            let result: Result<String, Error> = endpoint.to_unicode();
+            assert_eq!(result, expected, "endpoint={endpoint}");
 
-            let result: Result<String, ConversionError> = endpoint.to_ref().to_unicode();
-            assert_eq!(result, expected, "endpoint={}", endpoint);
+            let result: Result<String, Error> = endpoint.to_ref().to_unicode();
+            assert_eq!(result, expected, "endpoint={endpoint}");
         }
     }
 }

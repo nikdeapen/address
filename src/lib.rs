@@ -12,23 +12,15 @@ extern crate alloc;
 #[cfg(feature = "std")]
 extern crate std;
 
-pub use authority::*;
-pub use convert::*;
-pub use domain::*;
-pub use endpoint::*;
-pub use host::*;
-pub use ip::*;
-pub use parse::*;
-pub use socket::*;
+pub use address::*;
+pub use error::*;
 
-mod authority;
-mod convert;
-mod domain;
-mod endpoint;
-mod host;
-mod ip;
+mod address;
+mod error;
+
+pub(crate) use parse::*;
+
 mod parse;
-mod socket;
 
 mod display;
 

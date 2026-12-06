@@ -16,7 +16,7 @@ macro_rules! impl_serialize_display {
 /// Implements `Serialize` for a reference type that serializes as its `Display` string.
 macro_rules! impl_serialize_display_ref {
     ($ty:ident) => {
-        impl<'a> ::serde::Serialize for crate::$ty<'a> {
+        impl ::serde::Serialize for crate::$ty<'_> {
             fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
             where
                 S: ::serde::Serializer,
@@ -45,15 +45,15 @@ macro_rules! impl_deserialize_string {
 /// Implements `Deserialize` for a reference type that borrows from the input string.
 macro_rules! impl_deserialize_string_ref {
     ($ty:ident, $owned:ident, $expecting:literal) => {
+        #[doc = concat!(
+            "The string is borrowed from the input, so domain names must be lowercase & must not ",
+            "contain escape sequences. Use [",
+            stringify!($owned),
+            "](crate::",
+            stringify!($owned),
+            ") for normalization or escaped input."
+        )]
         impl<'de: 'a, 'a> ::serde::Deserialize<'de> for crate::$ty<'a> {
-            #[doc = concat!(
-                "The string is borrowed from the input, so domain names must be lowercase and ",
-                "must not contain escape sequences. Use [`",
-                stringify!($owned),
-                "`](crate::",
-                stringify!($owned),
-                ") for normalization or escaped input."
-            )]
             fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
             where
                 D: ::serde::Deserializer<'de>,
@@ -78,7 +78,7 @@ impl ::serde::Serialize for crate::Domain {
     }
 }
 
-impl<'a> ::serde::Serialize for crate::DomainRef<'a> {
+impl ::serde::Serialize for crate::DomainRef<'_> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: ::serde::Serializer,
@@ -101,7 +101,7 @@ impl ::serde::Serialize for crate::Host {
     }
 }
 
-impl<'a> ::serde::Serialize for crate::HostRef<'a> {
+impl ::serde::Serialize for crate::HostRef<'_> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: ::serde::Serializer,
@@ -246,7 +246,7 @@ mod tests {
         let error: String = serde_json::from_str::<Domain>("42")
             .unwrap_err()
             .to_string();
-        assert!(error.contains("a domain string"), "error={}", error);
+        assert!(error.contains("a domain string"), "error={error}");
     }
 
     #[test]
@@ -256,8 +256,7 @@ mod tests {
             .to_string();
         assert!(
             error.contains("a borrowed authority string"),
-            "error={}",
-            error
+            "error={error}"
         );
 
         let error: String = serde_json::from_str::<DomainRef>("\"local\\u0068ost\"")
@@ -265,8 +264,7 @@ mod tests {
             .to_string();
         assert!(
             error.contains("expected a borrowed domain string"),
-            "error={}",
-            error
+            "error={error}"
         );
     }
 

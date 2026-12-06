@@ -20,7 +20,7 @@ impl<T> FromStrVisitor<T> {
     }
 }
 
-impl<'de, T> Visitor<'de> for FromStrVisitor<T>
+impl<T> Visitor<'_> for FromStrVisitor<T>
 where
     T: FromStr,
     T::Err: Display,
@@ -54,19 +54,19 @@ mod tests {
     use crate::IPv4Address;
     use crate::serde::FromStrVisitor;
     use serde::Deserializer;
-    use serde::de::value::{BytesDeserializer, Error as ValueError};
+    use serde::de::value::{BytesDeserializer, Error as DeError};
 
     #[test]
     fn visit_bytes() {
         let visitor: FromStrVisitor<IPv4Address> = FromStrVisitor::new("an IPv4 address string");
-        let deserializer: BytesDeserializer<ValueError> = BytesDeserializer::new(b"127.0.0.1");
+        let deserializer: BytesDeserializer<DeError> = BytesDeserializer::new(b"127.0.0.1");
         assert_eq!(
             deserializer.deserialize_str(visitor).unwrap(),
             IPv4Address::LOCALHOST
         );
 
         let visitor: FromStrVisitor<IPv4Address> = FromStrVisitor::new("an IPv4 address string");
-        let deserializer: BytesDeserializer<ValueError> = BytesDeserializer::new(b"\xFF");
+        let deserializer: BytesDeserializer<DeError> = BytesDeserializer::new(b"\xFF");
         assert!(deserializer.deserialize_str(visitor).is_err());
     }
 }

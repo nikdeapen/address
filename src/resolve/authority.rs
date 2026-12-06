@@ -18,7 +18,7 @@ impl ToSocketAddrs for Authority {
 /// A domain host is resolved by the system resolver, which may block the thread.
 ///
 /// An IP address host is returned without a lookup.
-impl<'a> ToSocketAddrs for AuthorityRef<'a> {
+impl ToSocketAddrs for AuthorityRef<'_> {
     type Iter = IntoIter<SocketAddr>;
 
     fn to_socket_addrs(&self) -> std::io::Result<Self::Iter> {
@@ -51,10 +51,10 @@ mod tests {
             let expected: Vec<SocketAddr> = vec![expected.parse().unwrap()];
 
             let result: Vec<SocketAddr> = authority.to_socket_addrs().unwrap().collect();
-            assert_eq!(result, expected, "authority={}", authority);
+            assert_eq!(result, expected, "authority={authority}");
 
             let result: Vec<SocketAddr> = authority.to_ref().to_socket_addrs().unwrap().collect();
-            assert_eq!(result, expected, "authority={}", authority);
+            assert_eq!(result, expected, "authority={authority}");
         }
     }
 
@@ -65,8 +65,8 @@ mod tests {
         let result: Vec<SocketAddr> = authority.to_socket_addrs().unwrap().collect();
         assert!(!result.is_empty());
         for socket in &result {
-            assert!(socket.ip().is_loopback(), "socket={}", socket);
-            assert_eq!(socket.port(), 80, "socket={}", socket);
+            assert!(socket.ip().is_loopback(), "socket={socket}");
+            assert_eq!(socket.port(), 80, "socket={socket}");
         }
 
         let result_ref: Vec<SocketAddr> = authority.to_ref().to_socket_addrs().unwrap().collect();

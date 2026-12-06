@@ -32,25 +32,25 @@ impl Borrow<str> for Domain {
     }
 }
 
-impl<'a> Debug for DomainRef<'a> {
+impl Debug for DomainRef<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
-impl<'a> Display for DomainRef<'a> {
+impl Display for DomainRef<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         f.pad(self.name())
     }
 }
 
-impl<'a> AsRef<str> for DomainRef<'a> {
+impl AsRef<str> for DomainRef<'_> {
     fn as_ref(&self) -> &str {
         self.name()
     }
 }
 
-impl<'a> Borrow<str> for DomainRef<'a> {
+impl Borrow<str> for DomainRef<'_> {
     fn borrow(&self) -> &str {
         self.name()
     }
@@ -70,30 +70,30 @@ mod tests {
     /// Asserts the `Display` output of the `domain`, which must be `example.com`.
     fn assert_display<T: Display>(domain: T) {
         let test_cases: &[(&str, String, &str)] = &[
-            ("{}", format!("{}", domain), "example.com"),
-            ("{:15}", format!("{:15}", domain), "example.com    "),
-            ("{:>15}", format!("{:>15}", domain), "    example.com"),
-            ("{:^15}", format!("{:^15}", domain), "  example.com  "),
-            ("{:*<15}", format!("{:*<15}", domain), "example.com****"),
-            ("{:.7}", format!("{:.7}", domain), "example"),
-            ("{:>9.7}", format!("{:>9.7}", domain), "  example"),
+            ("{}", format!("{domain}"), "example.com"),
+            ("{:15}", format!("{domain:15}"), "example.com    "),
+            ("{:>15}", format!("{domain:>15}"), "    example.com"),
+            ("{:^15}", format!("{domain:^15}"), "  example.com  "),
+            ("{:*<15}", format!("{domain:*<15}"), "example.com****"),
+            ("{:.7}", format!("{domain:.7}"), "example"),
+            ("{:>9.7}", format!("{domain:>9.7}"), "  example"),
         ];
 
         for (spec, result, expected) in test_cases {
-            assert_eq!(result, expected, "spec={}", spec);
+            assert_eq!(result, expected, "spec={spec}");
         }
     }
 
     /// Asserts the `Debug` output of the `domain`, which must be `example.com`.
     fn assert_debug<T: Debug>(domain: T) {
         let test_cases: &[(&str, String, &str)] = &[
-            ("{:?}", format!("{:?}", domain), "example.com"),
-            ("{:#?}", format!("{:#?}", domain), "example.com"),
-            ("{:>15?}", format!("{:>15?}", domain), "    example.com"),
+            ("{:?}", format!("{domain:?}"), "example.com"),
+            ("{:#?}", format!("{domain:#?}"), "example.com"),
+            ("{:>15?}", format!("{domain:>15?}"), "    example.com"),
         ];
 
         for (spec, result, expected) in test_cases {
-            assert_eq!(result, expected, "spec={}", spec);
+            assert_eq!(result, expected, "spec={spec}");
         }
     }
 

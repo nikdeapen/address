@@ -1,7 +1,5 @@
-use crate::ParseError::InvalidDomain;
-use crate::{
-    Domain, Endpoint, InvalidAddressError, ParseError, impl_parse, impl_parse_string, parse_port,
-};
+use crate::Error::InvalidDomain;
+use crate::{Domain, Endpoint, Error, ValueError, impl_parse, impl_parse_string, parse_port};
 use alloc::string::String;
 
 impl Endpoint {
@@ -11,21 +9,21 @@ impl Endpoint {
     ///
     /// # Notes
     /// - The domain is normalized to lowercase.
-    pub fn parse(text: &[u8]) -> Result<Self, ParseError> {
+    pub fn parse(text: &[u8]) -> Result<Self, Error> {
         let (domain, port): (&[u8], u16) = parse_port(text)?;
         let domain: Domain = Domain::parse(domain)?;
         Ok(domain.into_endpoint(port))
     }
 
-    fn parse_string(text: String) -> Result<Self, InvalidAddressError<String>> {
+    fn parse_string(text: String) -> Result<Self, ValueError<String>> {
         match parse_port(text.as_bytes()) {
             Ok((domain, port)) => {
                 let domain_len: usize = domain.len();
                 Domain::parse_string_prefix(text, domain_len)
                     .map(|domain| domain.into_endpoint(port))
-                    .map_err(|text| InvalidAddressError::new(text, InvalidDomain))
+                    .map_err(|text| ValueError::new(text, InvalidDomain))
             }
-            Err(error) => Err(InvalidAddressError::new(text, error)),
+            Err(error) => Err(ValueError::new(text, error)),
         }
     }
 }
@@ -36,11 +34,11 @@ impl_parse_string!(Endpoint);
 
 #[cfg(test)]
 mod tests {
-    use crate::ParseError::{InvalidDomain, InvalidPort};
-    use crate::{Domain, Endpoint, InvalidAddressError, ParseError};
+    use crate::Error::{InvalidDomain, InvalidPort};
+    use crate::{Domain, Endpoint, Error, ValueError};
     use std::str::FromStr;
 
-    type TestCase<'a> = (&'a [u8], Result<Endpoint, ParseError>);
+    type TestCase<'a> = (&'a [u8], Result<Endpoint, Error>);
 
     fn endpoint(name: &str, port: u16) -> Endpoint {
         Domain::try_from(name).unwrap().into_endpoint(port)
@@ -68,26 +66,25 @@ mod tests {
         ];
 
         for (input, expected) in test_cases {
-            let result: Result<Endpoint, ParseError> = Endpoint::parse(input);
-            assert_eq!(result, *expected, "parse input={:?}", input);
+            let result: Result<Endpoint, Error> = Endpoint::parse(input);
+            assert_eq!(result, *expected, "parse input={input:?}");
 
             let Ok(text) = std::str::from_utf8(input) else {
                 continue;
             };
 
-            let result: Result<Endpoint, ParseError> = Endpoint::from_str(text);
-            assert_eq!(result, *expected, "from_str input={}", text);
+            let result: Result<Endpoint, Error> = Endpoint::from_str(text);
+            assert_eq!(result, *expected, "from_str input={text}");
 
-            let result: Result<Endpoint, ParseError> = Endpoint::try_from(text);
-            assert_eq!(result, *expected, "try_from(&str) input={}", text);
+            let result: Result<Endpoint, Error> = Endpoint::try_from(text);
+            assert_eq!(result, *expected, "try_from(&str) input={text}");
 
-            let result: Result<Endpoint, InvalidAddressError<String>> =
-                Endpoint::try_from(text.to_string());
-            let result: Result<Endpoint, ParseError> = result.map_err(|error| {
-                assert_eq!(error.value().as_str(), text, "recovered input={}", text);
+            let result: Result<Endpoint, ValueError<String>> = Endpoint::try_from(text.to_string());
+            let result: Result<Endpoint, Error> = result.map_err(|error| {
+                assert_eq!(error.value().as_str(), text, "recovered input={text}");
                 error.error()
             });
-            assert_eq!(result, *expected, "try_from(String) input={}", text);
+            assert_eq!(result, *expected, "try_from(String) input={text}");
         }
     }
 
@@ -97,7 +94,7 @@ mod tests {
 
         for input in canonical {
             let value: Endpoint = input.parse().unwrap();
-            assert_eq!(value.to_string(), *input, "input={}", input);
+            assert_eq!(value.to_string(), *input, "input={input}");
         }
     }
 
