@@ -53,8 +53,8 @@ impl<'a> TryFrom<HostRef<'a>> for DomainRef<'a> {
 mod tests {
     use crate::ConversionError::NotDomain;
     #[cfg(feature = "alloc")]
-    use crate::{Domain, Endpoint, EndpointRef, Host};
-    use crate::{DomainRef, HostRef, IPv4Address};
+    use crate::{Domain, Endpoint, Host};
+    use crate::{DomainRef, EndpointRef, HostRef, IPv4Address};
 
     #[cfg(feature = "alloc")]
     #[test]
@@ -72,7 +72,11 @@ mod tests {
         let result: Endpoint = domain.to_endpoint(80);
         let expected: Endpoint = Endpoint::new(Domain::localhost(), 80);
         assert_eq!(result, expected);
+    }
 
+    #[test]
+    fn to_endpoint_ref() {
+        let domain: DomainRef = DomainRef::LOCALHOST;
         let result: EndpointRef = domain.to_endpoint_ref(80);
         let expected: EndpointRef = EndpointRef::new(DomainRef::LOCALHOST, 80);
         assert_eq!(result, expected);
@@ -85,7 +89,11 @@ mod tests {
         let result: Host = domain.to_host();
         let expected: Host = Host::Domain(Domain::localhost());
         assert_eq!(result, expected);
+    }
 
+    #[test]
+    fn to_host_ref() {
+        let domain: DomainRef = DomainRef::LOCALHOST;
         let result: HostRef = domain.to_host_ref();
         let expected: HostRef = HostRef::Domain(DomainRef::LOCALHOST);
         assert_eq!(result, expected);
@@ -93,7 +101,7 @@ mod tests {
 
     #[cfg(feature = "alloc")]
     #[test]
-    fn from() {
+    fn from_owned() {
         let owned: Domain = Domain::localhost();
         let result: DomainRef = (&owned).into();
         let expected: DomainRef = DomainRef::LOCALHOST;

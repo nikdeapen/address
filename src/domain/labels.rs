@@ -86,7 +86,6 @@ mod tests {
     use crate::Domain;
     use crate::{DomainRef, Labels};
 
-    #[cfg(feature = "alloc")]
     #[test]
     fn labels() {
         let test_cases: &[(&str, &[&str])] = &[
@@ -96,22 +95,36 @@ mod tests {
         ];
 
         for (name, expected) in test_cases {
-            let domain: Domain = name.parse().unwrap();
+            let domain: DomainRef = DomainRef::try_from(*name).unwrap();
             let result: Vec<&str> = domain.labels().collect();
-            assert_eq!(result, *expected, "name={}", name);
-
-            let result: Vec<&str> = domain.to_ref().labels().collect();
             assert_eq!(result, *expected, "name={}", name);
         }
     }
 
     #[cfg(feature = "alloc")]
     #[test]
+    fn labels_owned() {
+        let test_cases: &[&str] = &["localhost", "example.com", "www.example.com"];
+
+        for name in test_cases {
+            let domain: Domain = name.parse().unwrap();
+
+            let result: Vec<&str> = domain.labels().collect();
+            let expected: Vec<&str> = domain.to_ref().labels().collect();
+            assert_eq!(result, expected, "name={}", name);
+
+            let result: Vec<&str> = domain.labels().rev().collect();
+            let expected: Vec<&str> = domain.to_ref().labels().rev().collect();
+            assert_eq!(result, expected, "name={}", name);
+        }
+    }
+
+    #[test]
     fn size_hint() {
         let test_cases: &[&str] = &["x", "a.b", "a.b.c", "www.example.com", "a.bb.ccc.dddd"];
 
         for name in test_cases {
-            let domain: Domain = name.parse().unwrap();
+            let domain: DomainRef = DomainRef::try_from(*name).unwrap();
             let total: usize = domain.labels().count();
             let mut labels: Labels = domain.labels();
 
@@ -137,7 +150,6 @@ mod tests {
         }
     }
 
-    #[cfg(feature = "alloc")]
     #[test]
     fn rev() {
         let test_cases: &[(&str, &[&str])] = &[
@@ -147,19 +159,15 @@ mod tests {
         ];
 
         for (name, expected) in test_cases {
-            let domain: Domain = name.parse().unwrap();
+            let domain: DomainRef = DomainRef::try_from(*name).unwrap();
             let result: Vec<&str> = domain.labels().rev().collect();
-            assert_eq!(result, *expected, "name={}", name);
-
-            let result: Vec<&str> = domain.to_ref().labels().rev().collect();
             assert_eq!(result, *expected, "name={}", name);
         }
     }
 
-    #[cfg(feature = "alloc")]
     #[test]
     fn mixed() {
-        let domain: Domain = "a.b.c.d.e".parse().unwrap();
+        let domain: DomainRef = DomainRef::from_static("a.b.c.d.e");
         let mut labels: Labels = domain.labels();
 
         assert_eq!(labels.next(), Some("a"));

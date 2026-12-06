@@ -203,7 +203,10 @@ mod tests {
             authority,
             Domain::localhost().into_host().into_authority(80)
         );
+    }
 
+    #[test]
+    fn mixed_case_refs() {
         assert!(serde_json::from_str::<DomainRef>("\"LocalHost\"").is_err());
         assert!(serde_json::from_str::<AuthorityRef>("\"LocalHost:80\"").is_err());
     }
@@ -218,6 +221,11 @@ mod tests {
 
         let host: Host = serde_json::from_str(json).unwrap();
         assert_eq!(host, Domain::localhost().into_host());
+    }
+
+    #[test]
+    fn escaped_input_refs() {
+        let json: &str = "\"local\\u0068ost\"";
 
         assert!(serde_json::from_str::<DomainRef>(json).is_err());
         assert!(serde_json::from_str::<HostRef>(json).is_err());
@@ -239,7 +247,10 @@ mod tests {
             .unwrap_err()
             .to_string();
         assert!(error.contains("a domain string"), "error={}", error);
+    }
 
+    #[test]
+    fn expecting_message_refs() {
         let error: String = serde_json::from_str::<AuthorityRef>("42")
             .unwrap_err()
             .to_string();
@@ -259,19 +270,43 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "alloc")]
     #[test]
     fn postcard_refs() {
         let domain: DomainRef = DomainRef::EXAMPLE;
         let bytes: Vec<u8> = postcard::to_allocvec(&domain).unwrap();
         let parsed: DomainRef = postcard::from_bytes(bytes.as_slice()).unwrap();
         assert_eq!(parsed, domain);
-        assert_eq!(bytes, postcard::to_allocvec(&domain.to_domain()).unwrap());
 
         let endpoint: EndpointRef = EndpointRef::new(DomainRef::EXAMPLE, 443);
         let bytes: Vec<u8> = postcard::to_allocvec(&endpoint).unwrap();
         let parsed: EndpointRef = postcard::from_bytes(bytes.as_slice()).unwrap();
         assert_eq!(parsed, endpoint);
+
+        let host: HostRef = DomainRef::EXAMPLE.to_host_ref();
+        let bytes: Vec<u8> = postcard::to_allocvec(&host).unwrap();
+        let parsed: HostRef = postcard::from_bytes(bytes.as_slice()).unwrap();
+        assert_eq!(parsed, host);
+
+        let host: HostRef = IPv6Address::LOCALHOST.to_host_ref();
+        let bytes: Vec<u8> = postcard::to_allocvec(&host).unwrap();
+        let parsed: HostRef = postcard::from_bytes(bytes.as_slice()).unwrap();
+        assert_eq!(parsed, host);
+
+        let authority: AuthorityRef = IPv6Address::LOCALHOST.to_host_ref().to_authority_ref(443);
+        let bytes: Vec<u8> = postcard::to_allocvec(&authority).unwrap();
+        let parsed: AuthorityRef = postcard::from_bytes(bytes.as_slice()).unwrap();
+        assert_eq!(parsed, authority);
+    }
+
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn postcard_refs_match_owned() {
+        let domain: DomainRef = DomainRef::EXAMPLE;
+        let bytes: Vec<u8> = postcard::to_allocvec(&domain).unwrap();
+        assert_eq!(bytes, postcard::to_allocvec(&domain.to_domain()).unwrap());
+
+        let endpoint: EndpointRef = EndpointRef::new(DomainRef::EXAMPLE, 443);
+        let bytes: Vec<u8> = postcard::to_allocvec(&endpoint).unwrap();
         assert_eq!(
             bytes,
             postcard::to_allocvec(&endpoint.to_endpoint()).unwrap()
@@ -279,20 +314,14 @@ mod tests {
 
         let host: HostRef = DomainRef::EXAMPLE.to_host_ref();
         let bytes: Vec<u8> = postcard::to_allocvec(&host).unwrap();
-        let parsed: HostRef = postcard::from_bytes(bytes.as_slice()).unwrap();
-        assert_eq!(parsed, host);
         assert_eq!(bytes, postcard::to_allocvec(&host.to_host()).unwrap());
 
         let host: HostRef = IPv6Address::LOCALHOST.to_host_ref();
         let bytes: Vec<u8> = postcard::to_allocvec(&host).unwrap();
-        let parsed: HostRef = postcard::from_bytes(bytes.as_slice()).unwrap();
-        assert_eq!(parsed, host);
         assert_eq!(bytes, postcard::to_allocvec(&host.to_host()).unwrap());
 
         let authority: AuthorityRef = IPv6Address::LOCALHOST.to_host_ref().to_authority_ref(443);
         let bytes: Vec<u8> = postcard::to_allocvec(&authority).unwrap();
-        let parsed: AuthorityRef = postcard::from_bytes(bytes.as_slice()).unwrap();
-        assert_eq!(parsed, authority);
         assert_eq!(
             bytes,
             postcard::to_allocvec(&authority.to_authority()).unwrap()
@@ -306,6 +335,11 @@ mod tests {
 
         let result: Result<Authority, serde_json::Error> = serde_json::from_str(json);
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn zone_refs() {
+        let json: &str = "\"[fe80::1%7]:80\"";
 
         let result: Result<AuthorityRef, serde_json::Error> = serde_json::from_str(json);
         assert!(result.is_err());

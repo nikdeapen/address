@@ -63,85 +63,35 @@ impl<'a> Write for Cursor<'a> {
 mod tests {
     use super::Cursor;
     #[cfg(feature = "alloc")]
-    use crate::{Domain, DomainRef, Endpoint, EndpointRef};
-    use core::fmt::Write;
+    use crate::{Domain, Endpoint};
+    use crate::{DomainRef, EndpointRef};
+    use core::fmt::{Debug, Display, Write};
 
-    #[cfg(feature = "alloc")]
-    #[test]
-    fn display() {
-        let owned: Endpoint = Endpoint::new(Domain::example(), 443);
-        let endpoint: EndpointRef = EndpointRef::new(DomainRef::EXAMPLE, 443);
-        let test_cases: &[(&str, String, String, &str)] = &[
-            (
-                "{}",
-                format!("{}", owned),
-                format!("{}", endpoint),
-                "example.com:443",
-            ),
-            (
-                "{:19}",
-                format!("{:19}", owned),
-                format!("{:19}", endpoint),
-                "example.com:443    ",
-            ),
-            (
-                "{:>19}",
-                format!("{:>19}", owned),
-                format!("{:>19}", endpoint),
-                "    example.com:443",
-            ),
-            (
-                "{:^19}",
-                format!("{:^19}", owned),
-                format!("{:^19}", endpoint),
-                "  example.com:443  ",
-            ),
+    /// Asserts the `Display` output of the `endpoint`, which must be `example.com:443`.
+    fn assert_display<T: Display>(endpoint: T) {
+        let test_cases: &[(&str, String, &str)] = &[
+            ("{}", format!("{}", endpoint), "example.com:443"),
+            ("{:19}", format!("{:19}", endpoint), "example.com:443    "),
+            ("{:>19}", format!("{:>19}", endpoint), "    example.com:443"),
+            ("{:^19}", format!("{:^19}", endpoint), "  example.com:443  "),
             (
                 "{:*<19}",
-                format!("{:*<19}", owned),
                 format!("{:*<19}", endpoint),
                 "example.com:443****",
             ),
-            (
-                "{:1}",
-                format!("{:1}", owned),
-                format!("{:1}", endpoint),
-                "example.com:443",
-            ),
-            (
-                "{:.7}",
-                format!("{:.7}", owned),
-                format!("{:.7}", endpoint),
-                "example",
-            ),
-            (
-                "{:.13}",
-                format!("{:.13}", owned),
-                format!("{:.13}", endpoint),
-                "example.com:4",
-            ),
-            (
-                "{:>9.7}",
-                format!("{:>9.7}", owned),
-                format!("{:>9.7}", endpoint),
-                "  example",
-            ),
+            ("{:1}", format!("{:1}", endpoint), "example.com:443"),
+            ("{:.7}", format!("{:.7}", endpoint), "example"),
+            ("{:.13}", format!("{:.13}", endpoint), "example.com:4"),
+            ("{:>9.7}", format!("{:>9.7}", endpoint), "  example"),
         ];
 
-        for (spec, owned, endpoint, expected) in test_cases {
-            assert_eq!(owned, expected, "owned spec={}", spec);
-            assert_eq!(endpoint, expected, "ref spec={}", spec);
+        for (spec, result, expected) in test_cases {
+            assert_eq!(result, expected, "spec={}", spec);
         }
     }
 
-    #[cfg(feature = "alloc")]
-    #[test]
-    fn display_max_len() {
-        let label: String = "a".repeat(Domain::MAX_LABEL_LEN);
-        let name: String = format!("{}.{}.{}.{}", label, label, label, "a".repeat(61));
-        assert_eq!(name.len(), Domain::MAX_NAME_LEN);
-
-        let endpoint: Endpoint = Endpoint::new(name.parse().unwrap(), u16::MAX);
+    /// Asserts the `Display` output of the `endpoint`, which must be the `name` & the maximum port.
+    fn assert_display_max_len<T: Display>(endpoint: T, name: &str) {
         let expected: String = format!("{}:65535", name);
         assert_eq!(format!("{}", endpoint), expected);
         assert_eq!(format!("{:1}", endpoint), expected);
@@ -149,6 +99,57 @@ mod tests {
 
         let padded: String = format!("{}{}", " ".repeat(300 - expected.len()), expected);
         assert_eq!(format!("{:>300}", endpoint), padded);
+    }
+
+    /// Asserts the `Debug` output of the `endpoint`, which must be `example.com:443`.
+    fn assert_debug<T: Debug>(endpoint: T) {
+        let test_cases: &[(&str, String, &str)] = &[
+            ("{:?}", format!("{:?}", endpoint), "example.com:443"),
+            ("{:#?}", format!("{:#?}", endpoint), "example.com:443"),
+            (
+                "{:>19?}",
+                format!("{:>19?}", endpoint),
+                "    example.com:443",
+            ),
+        ];
+
+        for (spec, result, expected) in test_cases {
+            assert_eq!(result, expected, "spec={}", spec);
+        }
+    }
+
+    /// Creates a domain name of the maximum length.
+    fn max_len_name() -> String {
+        let label: String = "a".repeat(DomainRef::MAX_LABEL_LEN);
+        let name: String = format!("{}.{}.{}.{}", label, label, label, "a".repeat(61));
+        assert_eq!(name.len(), DomainRef::MAX_NAME_LEN);
+        name
+    }
+
+    #[test]
+    fn display() {
+        assert_display(EndpointRef::new(DomainRef::EXAMPLE, 443));
+    }
+
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn display_owned() {
+        assert_display(Endpoint::new(Domain::example(), 443));
+    }
+
+    #[test]
+    fn display_max_len() {
+        let name: String = max_len_name();
+        let domain: DomainRef = DomainRef::try_from(name.as_str()).unwrap();
+        assert_display_max_len(EndpointRef::new(domain, u16::MAX), name.as_str());
+    }
+
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn display_max_len_owned() {
+        let name: String = max_len_name();
+        let endpoint: Endpoint = Endpoint::new(name.parse().unwrap(), u16::MAX);
+        assert_display_max_len(endpoint, name.as_str());
     }
 
     #[test]
@@ -166,35 +167,14 @@ mod tests {
         assert_eq!(&bytes, b"abcd");
     }
 
-    #[cfg(feature = "alloc")]
     #[test]
     fn debug() {
-        let owned: Endpoint = Endpoint::new(Domain::example(), 443);
-        let endpoint: EndpointRef = EndpointRef::new(DomainRef::EXAMPLE, 443);
-        let test_cases: &[(&str, String, String, &str)] = &[
-            (
-                "{:?}",
-                format!("{:?}", owned),
-                format!("{:?}", endpoint),
-                "example.com:443",
-            ),
-            (
-                "{:#?}",
-                format!("{:#?}", owned),
-                format!("{:#?}", endpoint),
-                "example.com:443",
-            ),
-            (
-                "{:>19?}",
-                format!("{:>19?}", owned),
-                format!("{:>19?}", endpoint),
-                "    example.com:443",
-            ),
-        ];
+        assert_debug(EndpointRef::new(DomainRef::EXAMPLE, 443));
+    }
 
-        for (spec, owned, endpoint, expected) in test_cases {
-            assert_eq!(owned, expected, "owned spec={}", spec);
-            assert_eq!(endpoint, expected, "ref spec={}", spec);
-        }
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn debug_owned() {
+        assert_debug(Endpoint::new(Domain::example(), 443));
     }
 }

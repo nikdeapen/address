@@ -77,15 +77,13 @@ impl<'a> From<SocketAddressV6> for AuthorityRef<'a> {
 
 #[cfg(test)]
 mod tests {
+    use crate::ConversionError::{NotEndpoint, NotSocketAddress};
     #[cfg(feature = "alloc")]
-    use crate::ConversionError::NotEndpoint;
-    use crate::ConversionError::NotSocketAddress;
-    #[cfg(feature = "alloc")]
+    use crate::{Authority, Domain, Endpoint, Host};
     use crate::{
-        Authority, Domain, Endpoint, EndpointRef, Host, IPv6Address, SocketAddressV4,
-        SocketAddressV6,
+        AuthorityRef, ConversionError, DomainRef, EndpointRef, HostRef, IPv4Address, IPv6Address,
+        SocketAddress, SocketAddressV4, SocketAddressV6,
     };
-    use crate::{AuthorityRef, ConversionError, DomainRef, HostRef, IPv4Address, SocketAddress};
 
     #[cfg(feature = "alloc")]
     #[test]
@@ -105,16 +103,21 @@ mod tests {
             Ok(Endpoint::new(Domain::localhost(), 80));
         assert_eq!(result, expected);
 
+        let authority: AuthorityRef = AuthorityRef::new(IPv4Address::LOCALHOST.to_host_ref(), 80);
+        let result: Result<Endpoint, ConversionError> = authority.to_endpoint();
+        let expected: Result<Endpoint, ConversionError> = Err(NotEndpoint);
+        assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn to_endpoint_ref() {
+        let authority: AuthorityRef = AuthorityRef::new(HostRef::Domain(DomainRef::LOCALHOST), 80);
         let result: Result<EndpointRef, ConversionError> = authority.to_endpoint_ref();
         let expected: Result<EndpointRef, ConversionError> =
             Ok(EndpointRef::new(DomainRef::LOCALHOST, 80));
         assert_eq!(result, expected);
 
         let authority: AuthorityRef = AuthorityRef::new(IPv4Address::LOCALHOST.to_host_ref(), 80);
-        let result: Result<Endpoint, ConversionError> = authority.to_endpoint();
-        let expected: Result<Endpoint, ConversionError> = Err(NotEndpoint);
-        assert_eq!(result, expected);
-
         let result: Result<EndpointRef, ConversionError> = authority.to_endpoint_ref();
         let expected: Result<EndpointRef, ConversionError> = Err(NotEndpoint);
         assert_eq!(result, expected);
@@ -134,14 +137,9 @@ mod tests {
         assert_eq!(result, expected);
     }
 
-    #[cfg(feature = "alloc")]
     #[test]
     fn from() {
         let expected: AuthorityRef = AuthorityRef::new(HostRef::Domain(DomainRef::LOCALHOST), 80);
-
-        let owned: Authority = Authority::new(Host::Domain(Domain::localhost()), 80);
-        let result: AuthorityRef = (&owned).into();
-        assert_eq!(result, expected);
 
         let result: AuthorityRef = EndpointRef::new(DomainRef::LOCALHOST, 80).into();
         assert_eq!(result, expected);
@@ -160,6 +158,15 @@ mod tests {
 
         let socket: SocketAddressV6 = IPv6Address::LOCALHOST.to_socket(80);
         let result: AuthorityRef = socket.into();
+        assert_eq!(result, expected);
+    }
+
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn from_owned() {
+        let owned: Authority = Authority::new(Host::Domain(Domain::localhost()), 80);
+        let result: AuthorityRef = (&owned).into();
+        let expected: AuthorityRef = AuthorityRef::new(HostRef::Domain(DomainRef::LOCALHOST), 80);
         assert_eq!(result, expected);
     }
 }

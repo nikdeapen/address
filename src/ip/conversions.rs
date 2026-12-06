@@ -91,12 +91,12 @@ impl<'a> TryFrom<HostRef<'a>> for IPAddress {
 
 #[cfg(test)]
 mod tests {
+    use crate::ConversionError::{NotIPAddress, NotIPv4Address, NotIPv6Address};
+    use crate::{
+        ConversionError, DomainRef, HostRef, IPAddress, IPv4Address, IPv6Address, SocketAddress,
+    };
     #[cfg(feature = "alloc")]
-    use crate::ConversionError::NotIPAddress;
-    use crate::ConversionError::{NotIPv4Address, NotIPv6Address};
-    use crate::{ConversionError, IPAddress, IPv4Address, IPv6Address, SocketAddress};
-    #[cfg(feature = "alloc")]
-    use crate::{Domain, DomainRef, Host, HostRef, InvalidConversionError};
+    use crate::{Domain, Host, InvalidConversionError};
 
     #[test]
     fn to_v4() {
@@ -160,11 +160,14 @@ mod tests {
     #[test]
     fn to_host() {
         let ip: IPAddress = IPAddress::V4(IPv4Address::LOCALHOST);
-
         let result: Host = ip.to_host();
         let expected: Host = Host::IPAddress(IPAddress::V4(IPv4Address::LOCALHOST));
         assert_eq!(result, expected);
+    }
 
+    #[test]
+    fn to_host_ref() {
+        let ip: IPAddress = IPAddress::V4(IPv4Address::LOCALHOST);
         let result: HostRef = ip.to_host_ref();
         let expected: HostRef = HostRef::IPAddress(IPAddress::V4(IPv4Address::LOCALHOST));
         assert_eq!(result, expected);
@@ -181,9 +184,19 @@ mod tests {
         assert_eq!(result, expected);
     }
 
-    #[cfg(feature = "alloc")]
     #[test]
     fn try_from() {
+        let host: HostRef = IPv4Address::LOCALHOST.to_host_ref();
+        let expected: IPAddress = IPv4Address::LOCALHOST.to_ip();
+        assert_eq!(IPAddress::try_from(host), Ok(expected));
+
+        let host: HostRef = DomainRef::LOCALHOST.to_host_ref();
+        assert_eq!(IPAddress::try_from(host), Err(NotIPAddress));
+    }
+
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn try_from_owned() {
         let host: Host = IPv4Address::LOCALHOST.to_host();
         let expected: IPAddress = IPv4Address::LOCALHOST.to_ip();
         assert_eq!(IPAddress::try_from(host), Ok(expected));
@@ -193,11 +206,5 @@ mod tests {
             IPAddress::try_from(host.clone()),
             Err(InvalidConversionError::new(host, NotIPAddress))
         );
-
-        let host: HostRef = IPv4Address::LOCALHOST.to_host_ref();
-        assert_eq!(IPAddress::try_from(host), Ok(expected));
-
-        let host: HostRef = DomainRef::LOCALHOST.to_host_ref();
-        assert_eq!(IPAddress::try_from(host), Err(NotIPAddress));
     }
 }

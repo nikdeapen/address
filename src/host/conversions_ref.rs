@@ -76,12 +76,10 @@ impl<'a, A: Into<IPAddress>> From<A> for HostRef<'a> {
 
 #[cfg(test)]
 mod tests {
+    use crate::ConversionError::{NotDomain, NotIPAddress};
     #[cfg(feature = "alloc")]
-    use crate::ConversionError::NotDomain;
-    use crate::ConversionError::NotIPAddress;
-    #[cfg(feature = "alloc")]
-    use crate::{Authority, AuthorityRef, Domain, Host};
-    use crate::{ConversionError, DomainRef, HostRef, IPAddress, IPv4Address};
+    use crate::{Authority, Domain, Host};
+    use crate::{AuthorityRef, ConversionError, DomainRef, HostRef, IPAddress, IPv4Address};
 
     #[cfg(feature = "alloc")]
     #[test]
@@ -105,15 +103,20 @@ mod tests {
         let expected: Result<Domain, ConversionError> = Ok(Domain::localhost());
         assert_eq!(result, expected);
 
+        let host: HostRef = IPv4Address::LOCALHOST.to_host_ref();
+        let result: Result<Domain, ConversionError> = host.to_domain();
+        let expected: Result<Domain, ConversionError> = Err(NotDomain);
+        assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn to_domain_ref() {
+        let host: HostRef = DomainRef::LOCALHOST.to_host_ref();
         let result: Result<DomainRef, ConversionError> = host.to_domain_ref();
         let expected: Result<DomainRef, ConversionError> = Ok(DomainRef::LOCALHOST);
         assert_eq!(result, expected);
 
         let host: HostRef = IPv4Address::LOCALHOST.to_host_ref();
-        let result: Result<Domain, ConversionError> = host.to_domain();
-        let expected: Result<Domain, ConversionError> = Err(NotDomain);
-        assert_eq!(result, expected);
-
         let result: Result<DomainRef, ConversionError> = host.to_domain_ref();
         let expected: Result<DomainRef, ConversionError> = Err(NotDomain);
         assert_eq!(result, expected);
@@ -140,16 +143,21 @@ mod tests {
         let expected: Authority = Authority::new(Host::Domain(Domain::localhost()), 80);
         assert_eq!(result, expected);
 
-        let result: AuthorityRef = host.to_authority_ref(80);
-        let expected: AuthorityRef = AuthorityRef::new(HostRef::Domain(DomainRef::LOCALHOST), 80);
-        assert_eq!(result, expected);
-
         let host: HostRef = IPv4Address::LOCALHOST.to_host_ref();
         let result: Authority = host.to_authority(80);
         let expected: Authority =
             Authority::new(Host::IPAddress(IPAddress::V4(IPv4Address::LOCALHOST)), 80);
         assert_eq!(result, expected);
+    }
 
+    #[test]
+    fn to_authority_ref() {
+        let host: HostRef = DomainRef::LOCALHOST.to_host_ref();
+        let result: AuthorityRef = host.to_authority_ref(80);
+        let expected: AuthorityRef = AuthorityRef::new(HostRef::Domain(DomainRef::LOCALHOST), 80);
+        assert_eq!(result, expected);
+
+        let host: HostRef = IPv4Address::LOCALHOST.to_host_ref();
         let result: AuthorityRef = host.to_authority_ref(80);
         let expected: AuthorityRef = AuthorityRef::new(
             HostRef::IPAddress(IPAddress::V4(IPv4Address::LOCALHOST)),
@@ -158,20 +166,23 @@ mod tests {
         assert_eq!(result, expected);
     }
 
-    #[cfg(feature = "alloc")]
     #[test]
     fn from() {
         let expected: HostRef = HostRef::Domain(DomainRef::LOCALHOST);
-
-        let owned: Host = Host::Domain(Domain::localhost());
-        let result: HostRef = (&owned).into();
-        assert_eq!(result, expected);
-
         let result: HostRef = DomainRef::LOCALHOST.into();
         assert_eq!(result, expected);
 
         let expected: HostRef = HostRef::IPAddress(IPAddress::V4(IPv4Address::LOCALHOST));
         let result: HostRef = IPv4Address::LOCALHOST.into();
+        assert_eq!(result, expected);
+    }
+
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn from_owned() {
+        let owned: Host = Host::Domain(Domain::localhost());
+        let result: HostRef = (&owned).into();
+        let expected: HostRef = HostRef::Domain(DomainRef::LOCALHOST);
         assert_eq!(result, expected);
     }
 }

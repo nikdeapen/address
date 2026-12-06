@@ -42,8 +42,8 @@ impl<'a> TryFrom<AuthorityRef<'a>> for EndpointRef<'a> {
 mod tests {
     use crate::ConversionError::NotEndpoint;
     #[cfg(feature = "alloc")]
-    use crate::{Authority, Domain, Endpoint, Host, HostRef};
-    use crate::{AuthorityRef, DomainRef, EndpointRef, IPv4Address};
+    use crate::{Authority, Domain, Endpoint, Host};
+    use crate::{AuthorityRef, DomainRef, EndpointRef, HostRef, IPv4Address};
 
     #[cfg(feature = "alloc")]
     #[test]
@@ -61,7 +61,11 @@ mod tests {
         let result: Authority = endpoint.to_authority();
         let expected: Authority = Authority::new(Host::Domain(Domain::localhost()), 80);
         assert_eq!(result, expected);
+    }
 
+    #[test]
+    fn to_authority_ref() {
+        let endpoint: EndpointRef = EndpointRef::new(DomainRef::LOCALHOST, 80);
         let result: AuthorityRef = endpoint.to_authority_ref();
         let expected: AuthorityRef = AuthorityRef::new(HostRef::Domain(DomainRef::LOCALHOST), 80);
         assert_eq!(result, expected);
@@ -69,7 +73,7 @@ mod tests {
 
     #[cfg(feature = "alloc")]
     #[test]
-    fn from() {
+    fn from_owned() {
         let owned: Endpoint = Endpoint::new(Domain::localhost(), 80);
         let result: EndpointRef = (&owned).into();
         let expected: EndpointRef = EndpointRef::new(DomainRef::LOCALHOST, 80);
